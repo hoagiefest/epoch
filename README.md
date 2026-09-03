@@ -11,7 +11,7 @@ Prerequisites: Git, uv
 ## Layout
 
     backend/     Python project (uv)
-      app/         FastAPI application (later milestones)
+      app/         FastAPI application (later)
       astronomy/   ephemeris + celestial calculations
       music/       generative music engine
       export/      audio/score rendering
