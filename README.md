@@ -22,6 +22,13 @@ Run the tests (from `backend/`):
 
 Note: the `python -m` form is required on Windows, where Smart App Control blocks the unsigned launcher shims in `.venv\Scripts\`.
 
+## Ephemeris data
+
+Planetary positions come from a JPL ephemeris kernel (DE440s, ~32 MB, covering 1849-2150). It downloads automatically on first run into `data/ephemeris/` and is deliberately **not** committed because I don't want binary kernels in git. 
+
+To fetch it, run the astronomy spike (from `backend/`):
+
+    uv run python -m astronomy.spike
 
 ## Layout
 
