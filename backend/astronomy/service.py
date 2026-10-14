@@ -1,0 +1,55 @@
+import datetime
+
+from skyfield.api import Loader
+from astronomy.models import CelestialBodyState, CelestialRequest, CelestialState
+
+NOON = datetime.time(12,0)
+load = Loader("../data/ephemeris")
+BODIES = {
+    "Sun": "sun",
+    "Moon": "moon",
+    "Mercury": "mercury",
+    "Venus": "venus",
+    "Mars": "mars barycenter",
+    "Jupiter": "jupiter barycenter",
+    "Saturn": "saturn barycenter",
+    "Uranus": "uranus barycenter",
+    "Neptune": "neptune barycenter",
+}
+
+def resolve_timestamp(request: CelestialRequest) -> datetime.datetime:
+    chosen_time = request.time
+
+    if chosen_time is None:
+        chosen_time = NOON
+
+    return datetime.datetime.combine(request.date, chosen_time, datetime.UTC)
+
+def _observe_body(name: str, earth, body, t) -> CelestialBodyState:
+    astrometric = earth.at(t).observe(body).apparent()
+    lat, lon, distance = astrometric.ecliptic_latlon(epoch=t)
+    return CelestialBodyState(
+        name=name,
+        longitude=lon.degrees,
+        latitude=lat.degrees,
+        distance=distance.au,
+    )
+
+def calculate_celestial_state(request: CelestialRequest) -> CelestialState:
+    timestamp = resolve_timestamp(request)
+
+    ts = load.timescale()
+    eph = load("de440s.bsp")
+    earth = eph["earth"]
+    t = ts.from_datetime(timestamp)
+
+    bodies = []
+    for name, key in BODIES.items():
+        bodies.append(_observe_body(name, earth, eph[key], t))
+
+    return CelestialState(
+        timestamp=timestamp,
+        reference_frame="ecliptic of date",
+        ephemeris_version="de440s",
+        bodies=bodies,
+    )
