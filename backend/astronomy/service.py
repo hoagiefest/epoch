@@ -30,9 +30,9 @@ def _observe_body(name: str, earth, body, t) -> CelestialBodyState:
     lat, lon, distance = astrometric.ecliptic_latlon(epoch=t)
     return CelestialBodyState(
         name=name,
-        longitude=lon.degrees,
-        latitude=lat.degrees,
-        distance=distance.au,
+        longitude=float(lon.degrees),
+        latitude=float(lat.degrees),
+        distance=float(distance.au),
     )
 
 def calculate_celestial_state(request: CelestialRequest) -> CelestialState:
