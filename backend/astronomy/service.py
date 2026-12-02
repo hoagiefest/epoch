@@ -3,6 +3,7 @@ import datetime
 from skyfield.api import Loader
 from astronomy.models import CelestialBodyState, CelestialRequest, CelestialState
 from astronomy.angles import signed_difference
+from astronomy.relationships import build_relationships
 
 NOON = datetime.time(12,0)
 load = Loader("../data/ephemeris")
@@ -65,4 +66,5 @@ def calculate_celestial_state(request: CelestialRequest) -> CelestialState:
         reference_frame="ecliptic of date",
         ephemeris_version="de440s",
         bodies=bodies,
+        relationships=build_relationships(bodies),
     )
