@@ -22,3 +22,10 @@ def relationship_strength(separation: float, target: float, tolerance: float = T
     if distance >= tolerance:
         return 0.0
     return (1 + math.cos(math.pi * distance / tolerance)) / 2
+
+def signed_difference(a: float, b: float) -> float:
+    """Short-way distance from b to a: positive is forward, negative is backward, in (-180, 180]."""
+    difference = normalize_angle(a - b)
+    if difference > 180:
+        difference -= 360
+    return difference
