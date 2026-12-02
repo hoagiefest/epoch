@@ -2,6 +2,7 @@ import datetime
 
 from skyfield.api import Loader
 from astronomy.models import CelestialBodyState, CelestialRequest, CelestialState
+from astronomy.angles import signed_difference
 
 NOON = datetime.time(12,0)
 load = Loader("../data/ephemeris")
@@ -16,6 +17,7 @@ BODIES = {
     "Uranus": "uranus barycenter",
     "Neptune": "neptune barycenter",
 }
+VELOCITY_STEP_DAYS = 0.5
 
 def resolve_timestamp(request: CelestialRequest) -> datetime.datetime:
     chosen_time = request.time
@@ -25,6 +27,16 @@ def resolve_timestamp(request: CelestialRequest) -> datetime.datetime:
 
     return datetime.datetime.combine(request.date, chosen_time, datetime.UTC)
 
+def _ecliptic_longitude(earth, body, t) -> float:
+    astrometric = earth.at(t).observe(body).apparent()
+    _, lon, _ = astrometric.ecliptic_latlon(epoch=t)
+    return float(lon.degrees)
+
+def _angular_velocity(earth, body, t) -> float:
+    before = _ecliptic_longitude(earth, body, t - VELOCITY_STEP_DAYS)
+    after = _ecliptic_longitude(earth, body, t + VELOCITY_STEP_DAYS)
+    return signed_difference(after, before) / (2 * VELOCITY_STEP_DAYS)
+
 def _observe_body(name: str, earth, body, t) -> CelestialBodyState:
     astrometric = earth.at(t).observe(body).apparent()
     lat, lon, distance = astrometric.ecliptic_latlon(epoch=t)
@@ -33,6 +45,7 @@ def _observe_body(name: str, earth, body, t) -> CelestialBodyState:
         longitude=float(lon.degrees),
         latitude=float(lat.degrees),
         distance=float(distance.au),
+        angular_velocity=_angular_velocity(earth, body, t),
     )
 
 def calculate_celestial_state(request: CelestialRequest) -> CelestialState:

@@ -15,3 +15,10 @@ def test_sun_longitude_matches_jpl_horizons():
     sun = state.bodies[0]
     assert sun.name == "Sun"
     assert abs(sun.longitude - JPL_SUN_LONGITUDE) < 0.001
+
+def test_angular_velocity_spots_retrograde():
+    state = calculate_celestial_state(CelestialRequest(date=datetime.date(2026, 9, 2)))
+    speeds = {body.name: body.angular_velocity for body in state.bodies}
+    assert 0.95 < speeds["Sun"] < 1.02
+    assert speeds["Saturn"] < 0
+    assert speeds["Neptune"] < 0
