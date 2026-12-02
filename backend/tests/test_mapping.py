@@ -1,0 +1,34 @@
+from music.mapping import key_from_sun, map_setting, scale_from_moon_phase, tempo_from_moon_speed
+import datetime
+from astronomy.models import CelestialRequest
+from astronomy.service import calculate_celestial_state
+from music.models import MusicalSetting
+
+def test_key_from_sun_picks_a_30_degree_slice():
+    assert key_from_sun(0) == "C"
+    assert key_from_sun(29.9) == "C"
+    assert key_from_sun(30) == "C#"
+    assert key_from_sun(160.04) == "F"
+    assert key_from_sun(359.9) == "B"
+
+def test_scale_from_moon_phase_runs_dark_to_bright():
+    assert scale_from_moon_phase(0) == "Locrian"
+    assert scale_from_moon_phase(25) == "Locrian"
+    assert scale_from_moon_phase(26) == "Phrygian"
+    assert scale_from_moon_phase(90) == "Dorian"
+    assert scale_from_moon_phase(113.93) == "Mixolydian"
+    assert scale_from_moon_phase(180) == "Lydian"
+
+def test_tempo_from_moon_speed_slides_across_the_range():
+    assert tempo_from_moon_speed(11.8) == 138.0
+    assert tempo_from_moon_speed(15.4) == 152.0
+    assert tempo_from_moon_speed(13.6) == 145.0
+    assert tempo_from_moon_speed(13.9272) == 146.3
+
+def test_tempo_from_moon_speed_stays_in_range():
+    assert tempo_from_moon_speed(10.0) == 138.0
+    assert tempo_from_moon_speed(20.0) == 152.0
+
+def test_map_setting_for_2_september_2026():
+    state = calculate_celestial_state(CelestialRequest(date=datetime.date(2026, 9, 2)))
+    assert map_setting(state) == MusicalSetting(key="F", scale="Mixolydian", tempo=146.3)

@@ -1,0 +1,8 @@
+"""Musical decisions made from the sky."""
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class MusicalSetting:
+    key: str
+    scale: str
+    tempo: float
