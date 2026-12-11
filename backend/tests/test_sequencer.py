@@ -1,4 +1,21 @@
-from music.sequencer import step_for_longitude
+import datetime
+from astronomy.models import CelestialBodyState, CelestialState
+from music.models import BassStep, MusicalSetting
+from music.sequencer import build_bass_pattern, step_for_longitude
+
+SETTING = MusicalSetting(key="F", scale="Mixolydian", tempo=146.3)
+
+def make_state(longitudes: dict[str, float]) -> CelestialState:
+    bodies = [
+        CelestialBodyState(name=name, longitude=longitude, latitude=0.0, distance=1.0)
+        for name, longitude in longitudes.items()
+    ]
+    return CelestialState(
+        timestamp=datetime.datetime(2026, 9, 2, 12),
+        reference_frame="test",
+        ephemeris_version="test",
+        bodies=bodies,
+    )
 
 def test_sun_is_step_zero():
     assert step_for_longitude(160, 160) == 0
@@ -15,3 +32,23 @@ def test_wraps_across_zero_degrees():
 
 def test_tiny_negative_offset_stays_in_range():
     assert step_for_longitude(-1e-15, 0) == 0
+
+def test_pattern_has_sixteen_steps():
+    pattern = build_bass_pattern(make_state({"Sun": 160}), SETTING)
+    assert len(pattern) == 16
+
+def test_sun_plays_the_root_on_step_one():
+    pattern = build_bass_pattern(make_state({"Sun": 160}), SETTING)
+    assert pattern[0] == BassStep(notes=("F2",))
+
+def test_empty_steps_are_rests():
+    pattern = build_bass_pattern(make_state({"Sun": 160}), SETTING)
+    assert all(step.notes == () for step in pattern[1:])
+
+def test_moon_plays_the_fifth_on_its_step():
+    pattern = build_bass_pattern(make_state({"Sun": 160, "Moon": 250}), SETTING)
+    assert pattern[4] == BassStep(notes=("C3",))
+
+def test_bodies_sharing_a_step_ratchet():
+    pattern = build_bass_pattern(make_state({"Sun": 160, "Mercury": 165}), SETTING)
+    assert pattern[0] == BassStep(notes=("F2", "G2"))

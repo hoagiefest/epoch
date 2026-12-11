@@ -6,3 +6,7 @@ class MusicalSetting:
     key: str
     scale: str
     tempo: float
+
+@dataclass(frozen=True)
+class BassStep:
+    notes: tuple[str, ...] = ()
