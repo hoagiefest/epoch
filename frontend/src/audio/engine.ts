@@ -4,11 +4,13 @@ export type BassStep = {
   notes: string[]
   accent: number
   slide: number
+  ghost: boolean
 } 
 
 const STEPS = 16
 const BASE_VELOCITY = 0.6
 const ACCENT_BOOST = 0.4
+const GHOST_VELOCITY = 0.35
 const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
 
@@ -23,7 +25,7 @@ let pattern: BassStep[] = []
 let stepIndex = 0
 
 function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
-  return from !== undefined && from.notes.length > 0 && to != undefined && to.notes.length > 0 && to.slide > 0
+  return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
 }
 
 const loop = new Tone.Loop((time) => {
@@ -38,7 +40,8 @@ const loop = new Tone.Loop((time) => {
     bass.setNote(note, time)
   } else {
     bass.portamento = 0
-    bass.triggerAttack(note, time, BASE_VELOCITY + ACCENT_BOOST * step.accent)
+    const velocity = step.ghost ? GHOST_VELOCITY : BASE_VELOCITY + ACCENT_BOOST * step.accent
+    bass.triggerAttack(note, time, velocity)
   }
   if (!slidesInto(step, next)) {
     bass.triggerRelease(time + Tone.Time('16n').toSeconds())
