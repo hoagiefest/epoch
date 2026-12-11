@@ -15,6 +15,7 @@ const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
 
 const bass = new Tone.MonoSynth({
+  volume: -12,
   oscillator: { type: 'sawtooth' },
   filter: { type: 'lowpass', Q: 6, rolloff: -24 },
   envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
