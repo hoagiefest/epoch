@@ -24,12 +24,18 @@ const bass = new Tone.MonoSynth({
 
 let pattern: BassStep[] = []
 let stepIndex = 0
+let pending: { bass: BassStep[]; tempo: number } | null = null
 
 function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
   return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
 }
 
 const loop = new Tone.Loop((time) => {
+  if (stepIndex === 0 && pending !== null) {
+    pattern = pending.bass
+    Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
+    pending = null
+  }
   const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
   const step = pattern[(stepIndex)]
   stepIndex = (stepIndex + 1) % STEPS
@@ -62,6 +68,5 @@ export function stop() {
 }
 
 export function applyComposition(bass: BassStep[], tempo: number) {
-    pattern = bass
-    Tone.getTransport().bpm.value = tempo
+    pending = { bass, tempo }
 }
