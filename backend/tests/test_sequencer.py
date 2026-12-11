@@ -55,9 +55,15 @@ def test_moon_plays_the_fifth_on_its_step():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Moon": 250}), SETTING)
     assert pattern[4] == BassStep(notes=("C3",))
 
-def test_bodies_sharing_a_step_ratchet():
+def test_bodies_sharing_a_step_spill_over():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Mercury": 165}), SETTING)
-    assert pattern[0] == BassStep(notes=("F2", "G2"))
+    assert pattern[0] == BassStep(notes=("F2",))
+    assert pattern[1] == BassStep(notes=("G2",))
+
+def test_spill_over_wraps_past_the_last_step():
+    pattern = build_bass_pattern(make_state({"Sun": 160, "Mars": 155, "Jupiter": 157}), SETTING)
+    assert pattern[15] == BassStep(notes=("A#2",))
+    assert pattern[1] == BassStep(notes=("D3",))
 
 def test_tense_angle_accents_both_steps():
     state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])

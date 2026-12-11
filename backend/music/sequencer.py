@@ -33,6 +33,8 @@ def build_bass_pattern(state: CelestialState, setting: MusicalSetting) -> list[B
     steps = [[] for _ in range(STEPS)]
     for body in state.bodies:
         step = step_for_longitude(body.longitude, sun_longitude)
+        while steps[step]:
+            step = (step + 1) % STEPS
         steps[step].append(body.name)
     return [make_step(state, setting, names) for names in steps]
 

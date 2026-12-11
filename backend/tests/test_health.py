@@ -19,6 +19,7 @@ def test_composition_for_2_september_2026():
     data = response.json()
     assert data["setting"] == {"key": "F", "scale": "Mixolydian", "tempo": 146.3}
     assert len(data["bass"]) == 16
-    assert data["bass"][0]["notes"] == ["F2", "G2"]
-    assert data["bass"][2] == {"notes": [], "accent": 0.0, "slide": 0.0}
+    assert data["bass"][0]["notes"] == ["F2"]
+    assert data["bass"][1]["notes"] == ["G2"]
+    assert data["bass"][3] == {"notes": [], "accent": 0.0, "slide": 0.0}
     assert data["bass"][9]["accent"] == pytest.approx(0.98, abs=0.01)
