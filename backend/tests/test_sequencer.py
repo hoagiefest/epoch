@@ -1,11 +1,16 @@
 import datetime
-from astronomy.models import CelestialBodyState, CelestialState
+from astronomy.models import CelestialBodyState, CelestialRelationship, CelestialState
+from astronomy.relationships import RELATIONSHIP_ANGLES
 from music.models import BassStep, MusicalSetting
 from music.sequencer import build_bass_pattern, step_for_longitude
-
 SETTING = MusicalSetting(key="F", scale="Mixolydian", tempo=146.3)
 
-def make_state(longitudes: dict[str, float]) -> CelestialState:
+def make_relationship(body_a: str, body_b: str, angle: int, strength: float) -> CelestialRelationship:
+    strengths = dict.fromkeys(RELATIONSHIP_ANGLES, 0.0)
+    strengths[angle] = strength
+    return CelestialRelationship(body_a=body_a, body_b=body_b, separation=float(angle), strengths=strengths)
+
+def make_state(longitudes: dict[str, float], relationships: list[CelestialRelationship] | None = None) -> CelestialState:
     bodies = [
         CelestialBodyState(name=name, longitude=longitude, latitude=0.0, distance=1.0)
         for name, longitude in longitudes.items()
@@ -15,6 +20,7 @@ def make_state(longitudes: dict[str, float]) -> CelestialState:
         reference_frame="test",
         ephemeris_version="test",
         bodies=bodies,
+        relationships=relationships or [],
     )
 
 def test_sun_is_step_zero():
@@ -52,3 +58,20 @@ def test_moon_plays_the_fifth_on_its_step():
 def test_bodies_sharing_a_step_ratchet():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Mercury": 165}), SETTING)
     assert pattern[0] == BassStep(notes=("F2", "G2"))
+
+def test_tense_angle_accents_both_steps():
+    state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])
+    pattern = build_bass_pattern(state, SETTING)
+    assert pattern[0].accent == 0.8
+    assert pattern[4].accent == 0.8
+
+def test_conjunction_slides():
+    state = make_state({"Sun": 160, "Mercury": 165}, [make_relationship("Sun", "Mercury", 0, 0.5)])
+    pattern = build_bass_pattern(state, SETTING)
+    assert pattern[0].slide == 0.5
+    assert pattern[0].accent == 0.0
+
+def test_rests_stay_plain():
+    state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])
+    pattern = build_bass_pattern(state, SETTING)
+    assert pattern[1] == BassStep()

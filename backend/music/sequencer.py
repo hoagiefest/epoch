@@ -18,6 +18,8 @@ BODY_DEGREES = {
     "Neptune": 12,
 }
 BASS_OCTAVE = 2
+TENSE_ANGLES = (90, 180)
+CLOSE_ANGLES = (0,)
 
 def step_for_longitude(longitude: float, sun_longitude: float) -> int:
     """Which step (0-15) a body lands on, counted forward from the Sun's step."""
@@ -31,6 +33,23 @@ def build_bass_pattern(state: CelestialState, setting: MusicalSetting) -> list[B
     steps = [[] for _ in range(STEPS)]
     for body in state.bodies:
         step = step_for_longitude(body.longitude, sun_longitude)
-        note = note_for_degree(setting.key, setting.scale, BODY_DEGREES[body.name], BASS_OCTAVE)
-        steps[step].append(note)
-    return [BassStep(tuple(notes)) for notes in steps]
+        steps[step].append(body.name)
+    return [make_step(state, setting, names) for names in steps]
+
+def strongest_relationship(state: CelestialState, names: list[str], angles: tuple[int, ...]) -> float:
+    """The strongest of these angles between any of these bodies and any other body (0 to 1)."""
+    strongest = 0.0
+    for relationship in state.relationships:
+        if relationship.body_a in names or relationship.body_b in names:
+            for angle in angles:
+                strongest = max(strongest, relationship.strengths[angle])
+    return strongest
+
+def make_step(state: CelestialState, setting: MusicalSetting, names: list[str]) -> BassStep:
+    """One step, including the notes of the bodies on it, how hard it hits, and how much it glides."""
+    notes = tuple(note_for_degree(setting.key, setting.scale, BODY_DEGREES[name], BASS_OCTAVE) for name in names)
+    return BassStep(
+        notes=notes,
+        accent=strongest_relationship(state, names, TENSE_ANGLES),
+        slide=strongest_relationship(state, names, CLOSE_ANGLES),
+    )

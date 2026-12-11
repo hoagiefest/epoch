@@ -10,3 +10,5 @@ class MusicalSetting:
 @dataclass(frozen=True)
 class BassStep:
     notes: tuple[str, ...] = ()
+    accent: float = 0.0
+    slide: float = 0.0
