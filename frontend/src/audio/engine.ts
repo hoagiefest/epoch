@@ -7,6 +7,10 @@ export type BassStep = {
 } 
 
 const STEPS = 16
+const BASE_VELOCITY = 0.6
+const ACCENT_BOOST = 0.4
+const MIN_GLIDE = 0.05
+const GLIDE_RANGE = 0.05
 
 const bass = new Tone.MonoSynth({
   oscillator: { type: 'sawtooth' },
@@ -18,14 +22,27 @@ const bass = new Tone.MonoSynth({
 let pattern: BassStep[] = []
 let stepIndex = 0
 
+function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
+  return from !== undefined && from.notes.length > 0 && to != undefined && to.notes.length > 0 && to.slide > 0
+}
+
 const loop = new Tone.Loop((time) => {
-  const step = pattern[stepIndex]
+  const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
+  const step = pattern[(stepIndex)]
   stepIndex = (stepIndex + 1) % STEPS
+  const next = pattern[stepIndex]
   if (step === undefined || step.notes.length === 0) return
-  const length = Tone.Time('16n').toSeconds() / step.notes.length
-  step.notes.forEach((note, i) => {
-    bass.triggerAttackRelease(note, length, time + i * length)
-  })
+  const note = step.notes[0]
+  if (slidesInto(previous, step)) {
+    bass.portamento = MIN_GLIDE + GLIDE_RANGE * step.slide
+    bass.setNote(note, time)
+  } else {
+    bass.portamento = 0
+    bass.triggerAttack(note, time, BASE_VELOCITY + ACCENT_BOOST * step.accent)
+  }
+  if (!slidesInto(step, next)) {
+    bass.triggerRelease(time + Tone.Time('16n').toSeconds())
+  }
 }, '16n')
 loop.start(0)
 
@@ -37,6 +54,7 @@ export async function start() {
 
 export function stop() {
     Tone.getTransport().stop()
+    bass.triggerRelease()
 }
 
 export function applyComposition(bass: BassStep[], tempo: number) {
