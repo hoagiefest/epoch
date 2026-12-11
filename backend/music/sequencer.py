@@ -17,7 +17,7 @@ BODY_DEGREES = {
     "Uranus": 8,
     "Neptune": 12,
 }
-BASS_OCTAVE = 2
+BASS_OCTAVE = 1
 TENSE_ANGLES = (90, 180)
 CLOSE_ANGLES = (0,)
 
@@ -47,8 +47,15 @@ def strongest_relationship(state: CelestialState, names: list[str], angles: tupl
                 strongest = max(strongest, relationship.strengths[angle])
     return strongest
 
+def root_pulse(setting: MusicalSetting) -> BassStep:
+    """Filler for empty steps, a quite ghost note on the root that keeps the bass rolling"""
+    root = note_for_degree(setting.key, setting.scale, 1, BASS_OCTAVE)
+    return BassStep(notes=(root,), ghost=True)
+
 def make_step(state: CelestialState, setting: MusicalSetting, names: list[str]) -> BassStep:
     """One step, including the notes of the bodies on it, how hard it hits, and how much it glides."""
+    if not names:
+        return root_pulse(setting)
     notes = tuple(note_for_degree(setting.key, setting.scale, BODY_DEGREES[name], BASS_OCTAVE) for name in names)
     return BassStep(
         notes=notes,

@@ -45,25 +45,25 @@ def test_pattern_has_sixteen_steps():
 
 def test_sun_plays_the_root_on_step_one():
     pattern = build_bass_pattern(make_state({"Sun": 160}), SETTING)
-    assert pattern[0] == BassStep(notes=("F2",))
+    assert pattern[0] == BassStep(notes=("F1",))
 
-def test_empty_steps_are_rests():
+def test_empty_steps_play_a_ghost_root():
     pattern = build_bass_pattern(make_state({"Sun": 160}), SETTING)
-    assert all(step.notes == () for step in pattern[1:])
+    assert all(step == BassStep(notes=("F1",), ghost=True) for step in pattern[1:])
 
 def test_moon_plays_the_fifth_on_its_step():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Moon": 250}), SETTING)
-    assert pattern[4] == BassStep(notes=("C3",))
+    assert pattern[4] == BassStep(notes=("C2",))
 
 def test_bodies_sharing_a_step_spill_over():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Mercury": 165}), SETTING)
-    assert pattern[0] == BassStep(notes=("F2",))
-    assert pattern[1] == BassStep(notes=("G2",))
+    assert pattern[0] == BassStep(notes=("F1",))
+    assert pattern[1] == BassStep(notes=("G1",))
 
 def test_spill_over_wraps_past_the_last_step():
     pattern = build_bass_pattern(make_state({"Sun": 160, "Mars": 155, "Jupiter": 157}), SETTING)
-    assert pattern[15] == BassStep(notes=("A#2",))
-    assert pattern[1] == BassStep(notes=("D3",))
+    assert pattern[15] == BassStep(notes=("A#1",))
+    assert pattern[1] == BassStep(notes=("D2",))
 
 def test_tense_angle_accents_both_steps():
     state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])
@@ -77,7 +77,7 @@ def test_conjunction_slides():
     assert pattern[0].slide == 0.5
     assert pattern[0].accent == 0.0
 
-def test_rests_stay_plain():
+def test_ghost_steps_stay_plain():
     state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])
     pattern = build_bass_pattern(state, SETTING)
-    assert pattern[1] == BassStep()
+    assert pattern[1] == BassStep(notes=("F1",), ghost=True)

@@ -12,6 +12,7 @@ class BassStep:
     notes: tuple[str, ...] = ()
     accent: float = 0.0
     slide: float = 0.0
+    ghost: bool = False
 
 @dataclass(frozen=True)
 class Composition:
