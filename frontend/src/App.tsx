@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { applySetting, start, stop } from './audio/engine'
+import { applyComposition, start, stop, type BassStep } from './audio/engine'
 
 type MusicalSetting = {
   key: string
@@ -8,20 +8,25 @@ type MusicalSetting = {
   tempo: number
 }
 
+type Composition = {
+  setting: MusicalSetting
+  bass: BassStep[]
+}
+
 function App() {
-  const [setting, setSetting] = useState<MusicalSetting | null>(null)
+  const [composition, setComposition] = useState<Composition | null>(null)
   const [date, setDate] = useState<string>('2026-09-02')
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
     if (date === '') return
-    fetch(`/api/setting?date=${date}`)
+    fetch(`/api/composition?date=${date}`)
       .then((response) => response.json())
-      .then((data: MusicalSetting) => setSetting(data))
+      .then((data: Composition) => setComposition(data))
   }, [date])
   useEffect(() => {
-    if (setting === null) return
-    applySetting(setting.key, setting.tempo)
-  }, [setting])
+    if (composition === null) return
+    applyComposition(composition.bass, composition.setting.tempo)
+  }, [composition])
 
   async function togglePlay() {
     if (playing) {
@@ -44,11 +49,11 @@ function App() {
       <button onClick={togglePlay}>
         {playing ? 'Stop' : 'Play'}
       </button>
-      {setting === null ? (
+      {composition === null ? (
         <p>Reading the sky...</p>
       ) : (
         <p>
-          {setting.key} {setting.scale} · {setting.tempo} BPM
+          {composition.setting.key} {composition.setting.scale} · {composition.setting.tempo} BPM
         </p>
       )}
     </main>
