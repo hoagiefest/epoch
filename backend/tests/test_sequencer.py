@@ -81,3 +81,7 @@ def test_ghost_steps_stay_plain():
     state = make_state({"Sun": 160, "Moon": 250}, [make_relationship("Sun", "Moon", 90, 0.8)])
     pattern = build_bass_pattern(state, SETTING)
     assert pattern[1] == BassStep(notes=("F1",), ghost=True)
+
+def test_neptune_plays_the_fifth_in_the_main_octave():
+    pattern = build_bass_pattern(make_state({"Sun": 160, "Neptune": 250}), SETTING)
+    assert pattern[4] == BassStep(notes=("C2",))

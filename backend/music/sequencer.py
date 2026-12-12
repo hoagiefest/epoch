@@ -15,7 +15,7 @@ BODY_DEGREES = {
     "Jupiter": 6,
     "Saturn": 7,
     "Uranus": 8,
-    "Neptune": 12,
+    "Neptune": 5,
 }
 BASS_OCTAVE = 1
 TENSE_ANGLES = (90, 180)
