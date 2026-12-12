@@ -13,6 +13,7 @@ const ACCENT_BOOST = 0.4
 const GHOST_VELOCITY = 0.35
 const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
+const KICK_EVERY = 4
 
 const bass = new Tone.MonoSynth({
   volume: -12,
@@ -20,6 +21,13 @@ const bass = new Tone.MonoSynth({
   filter: { type: 'lowpass', Q: 6, rolloff: -24 },
   envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
   filterEnvelope: { attack: 0.005, decay: 0.2, sustain: 0.1, release: 0.2, baseFrequency: 200, octaves: 3 },
+}).toDestination()
+
+const kick = new Tone.MembraneSynth({
+  volume: -8,
+  pitchDecay: 0.05,
+  octaves: 6,
+  envelope: { attack: 0.001, decay: 0.4, sustain: 0, release: 0.1 },
 }).toDestination()
 
 let pattern: BassStep[] = []
@@ -35,6 +43,9 @@ const loop = new Tone.Loop((time) => {
     pattern = pending.bass
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
     pending = null
+  }
+  if (stepIndex % KICK_EVERY === 0) {
+    kick.triggerAttackRelease('C1', '16n', time)
   }
   const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
   const step = pattern[(stepIndex)]
