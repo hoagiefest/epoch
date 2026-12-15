@@ -14,6 +14,11 @@ const GHOST_VELOCITY = 0.35
 const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
 const KICK_EVERY = 4
+const DUCK_LEVEL = 0.3
+const DUCK_ATTACK = 0.005
+const DUCK_RELEASE = 0.15
+
+const sidechain = new Tone.Gain(1). toDestination()
 
 const bass = new Tone.MonoSynth({
   volume: -12,
@@ -21,7 +26,7 @@ const bass = new Tone.MonoSynth({
   filter: { type: 'lowpass', Q: 6, rolloff: -24 },
   envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
   filterEnvelope: { attack: 0.005, decay: 0.2, sustain: 0.1, release: 0.2, baseFrequency: 200, octaves: 3 },
-}).toDestination()
+}).connect(sidechain)
 
 const kick = new Tone.MembraneSynth({
   volume: -8,
@@ -38,6 +43,12 @@ function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
   return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
 }
 
+function duck(time: number) {
+  sidechain.gain.setValueAtTime(1, time)
+  sidechain.gain.linearRampToValueAtTime(DUCK_LEVEL, time + DUCK_ATTACK)
+  sidechain.gain.linearRampToValueAtTime(1, time + DUCK_ATTACK + DUCK_RELEASE)
+}
+
 const loop = new Tone.Loop((time) => {
   if (stepIndex === 0 && pending !== null) {
     pattern = pending.bass
@@ -46,6 +57,7 @@ const loop = new Tone.Loop((time) => {
   }
   if (stepIndex % KICK_EVERY === 0) {
     kick.triggerAttackRelease('C1', '16n', time)
+    duck(time)
   }
   const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
   const step = pattern[(stepIndex)]
