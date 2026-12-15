@@ -32,3 +32,11 @@ def test_composition_folds_big_leaps_on_2_september_2026():
     assert data["bass"][9]["notes"] == ["D#1"]
     assert data["bass"][10]["notes"] == ["C1"]
     assert data["bass"][11]["notes"] == ["F1"]
+
+def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    data = response.json()
+    silent = {"notes": [], "accent": 0.0, "slide": 0.0, "ghost": False}
+    assert data["bass"][4] == silent
+    assert data["bass"][8] == silent
+    assert data["bass"][12]["notes"] == ["C2"]

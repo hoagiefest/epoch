@@ -48,4 +48,5 @@ def clear_kick_ghosts(pattern: list[BassStep]) -> list[BassStep]:
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)
     pattern = fold_leaps(pattern)
+    pattern = clear_kick_ghosts(pattern)
     return pattern
