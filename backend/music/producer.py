@@ -4,6 +4,8 @@ from music.mapping import NOTE_NAMES
 from music.models import BassStep, MusicalSetting
 
 LOWEST_ROOT = "E"
+MAX_LEAP = 7
+OCTAVE = 12
 
 def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
@@ -17,11 +19,28 @@ def pitch(note: str) -> int:
     name, octave = split_note(note)
     return octave * 12 + NOTE_NAMES.index(name)
 
+def shift_step(step: BassStep, octaves: int) -> BassStep:
+    return replace(step, notes=tuple(shift_octave(note, octaves) for note in step.notes))
+
 def steady_register(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     below_lowest = NOTE_NAMES.index(setting.key) < NOTE_NAMES.index(LOWEST_ROOT)
     octaves = 1 if below_lowest else 0
-    return [replace(step, notes=tuple(shift_octave(note, octaves) for note in step.notes)) for step in pattern]
+    return [shift_step(step, octaves) for step in pattern]
+
+def fold_step(step: BassStep, previous: int) -> BassStep:
+    leap = pitch(step.notes[0]) - previous
+    if abs(leap) <= MAX_LEAP or abs(leap) == OCTAVE:
+        return step
+    return shift_step(step, -1 if leap > 0 else 1)
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     return steady_register(pattern, setting)
+
+def fold_leaps(pattern: list[BassStep]) -> list[BassStep]:
+    folded = [pattern[0]]
+    for step in pattern[1:]:
+        if not step.ghost:
+            step = fold_step(step, pitch(folded[-1].notes[0]))
+        folded.append(step)
+    return folded
 

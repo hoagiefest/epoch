@@ -1,5 +1,5 @@
 from music.models import BassStep, MusicalSetting
-from music.producer import pitch, shift_octave, steady_register
+from music.producer import fold_leaps, pitch, shift_octave, steady_register
 
 def test_shift_octave_moves_a_note_up():
     assert shift_octave("F1", 1) == "F2"
@@ -37,3 +37,27 @@ def test_pitch_rises_by_one_across_the_octave_number_change():
 
 def test_pitch_measures_a_leap():
     assert pitch("A2") - pitch("B1") == 10
+
+def test_a_big_leap_up_folds_down_an_octave():
+    pattern = [BassStep(notes=("F1",)), BassStep(notes=("D#2",))]
+    assert fold_leaps(pattern) == [BassStep(notes=("F1",)), BassStep(notes=("D#1",))]
+
+def test_a_big_leap_down_folds_up_an_octave():
+    pattern = [BassStep(notes=("C2",)), BassStep(notes=("D1",))]
+    assert fold_leaps(pattern) == [BassStep(notes=("C2",)), BassStep(notes=("D2",))]
+
+def test_fifths_and_octave_jumps_are_kept():
+    pattern = [BassStep(notes=("F1",)), BassStep(notes=("C2",)), BassStep(notes=("C3",))]
+    assert fold_leaps(pattern) == pattern
+
+def test_ghost_notes_never_fold():
+    pattern = [BassStep(notes=("D2",)), BassStep(notes=("F1",), ghost=True)]
+    assert fold_leaps(pattern) == pattern
+
+def test_later_notes_follow_a_fold_and_keep_their_accent():
+    pattern = [BassStep(notes=("F1",)), BassStep(notes=("D#2",), accent=0.5), BassStep(notes=("C2",))]
+    assert fold_leaps(pattern) == [
+        BassStep(notes=("F1",)),
+        BassStep(notes=("D#1",), accent=0.5),
+        BassStep(notes=("C1",)),
+    ]
