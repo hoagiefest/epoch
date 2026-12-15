@@ -6,6 +6,7 @@ from music.models import BassStep, MusicalSetting
 LOWEST_ROOT = "E"
 MAX_LEAP = 7
 OCTAVE = 12
+KICK_EVERY = 4
 
 def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
@@ -40,6 +41,9 @@ def fold_leaps(pattern: list[BassStep]) -> list[BassStep]:
             step = fold_step(step, pitch(folded[-1].notes[0]))
         folded.append(step)
     return folded
+
+def clear_kick_ghosts(pattern: list[BassStep]) -> list[BassStep]:
+    return [BassStep() if step.ghost and index % KICK_EVERY == 0 else step for index, step in enumerate(pattern)]
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)

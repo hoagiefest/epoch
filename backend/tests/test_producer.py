@@ -1,5 +1,8 @@
 from music.models import BassStep, MusicalSetting
-from music.producer import fold_leaps, pitch, shift_octave, steady_register
+from music.producer import clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register
+
+GHOST = BassStep(notes=("F1",), ghost=True)
+PLANET = BassStep(notes=("A1",))
 
 def test_shift_octave_moves_a_note_up():
     assert shift_octave("F1", 1) == "F2"
@@ -61,3 +64,15 @@ def test_later_notes_follow_a_fold_and_keep_their_accent():
         BassStep(notes=("D#1",), accent=0.5),
         BassStep(notes=("C1",)),
     ]
+
+def test_ghosts_on_kick_steps_become_silent():
+    pattern = [PLANET, GHOST, GHOST, GHOST, GHOST]
+    assert clear_kick_ghosts(pattern)[4] == BassStep()
+
+def test_ghosts_between_kicks_keep_rolling():
+    pattern = [PLANET, GHOST, GHOST, GHOST, GHOST]
+    assert clear_kick_ghosts(pattern)[1:4] == [GHOST, GHOST, GHOST]
+
+def test_planet_notes_on_kick_steps_stay():
+    pattern = [PLANET, GHOST, GHOST, GHOST, PLANET]
+    assert clear_kick_ghosts(pattern) == pattern
