@@ -7,6 +7,7 @@ LOWEST_ROOT = "E"
 MAX_LEAP = 7
 OCTAVE = 12
 KICK_EVERY = 4
+ACCENT_THRESHOLD = 0.5
 
 def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
@@ -44,6 +45,9 @@ def fold_leaps(pattern: list[BassStep]) -> list[BassStep]:
 
 def clear_kick_ghosts(pattern: list[BassStep]) -> list[BassStep]:
     return [BassStep() if step.ghost and index % KICK_EVERY == 0 else step for index, step in enumerate(pattern)]
+
+def switch_accents(pattern: list[BassStep]) -> list[BassStep]:
+    return [replace(step, accent=1.0 if step.accent >= ACCENT_THRESHOLD else 0.0) for step in pattern]
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)

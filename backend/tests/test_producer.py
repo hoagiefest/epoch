@@ -1,5 +1,5 @@
 from music.models import BassStep, MusicalSetting
-from music.producer import clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register
+from music.producer import clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
 
 GHOST = BassStep(notes=("F1",), ghost=True)
 PLANET = BassStep(notes=("A1",))
@@ -76,3 +76,15 @@ def test_ghosts_between_kicks_keep_rolling():
 def test_planet_notes_on_kick_steps_stay():
     pattern = [PLANET, GHOST, GHOST, GHOST, PLANET]
     assert clear_kick_ghosts(pattern) == pattern
+
+def test_strong_accents_switch_fully_on():
+    pattern = [BassStep(notes=("F1",), accent=0.84, slide=0.3)]
+    assert switch_accents(pattern) == [BassStep(notes=("F1",), accent=1.0, slide=0.3)]
+
+def test_weak_accents_switch_off():
+    pattern = [BassStep(notes=("F1",), accent=0.43)]
+    assert switch_accents(pattern) == [BassStep(notes=("F1",), accent=0.0)]
+
+def test_an_accent_exactly_at_the_threshold_switches_on():
+    pattern = [BassStep(notes=("F1",), accent=0.5)]
+    assert switch_accents(pattern)[0].accent == 1.0
