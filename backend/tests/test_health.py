@@ -18,3 +18,10 @@ def test_composition_for_2_september_2026():
     assert data["bass"][1]["notes"] == ["G1"]
     assert data["bass"][3] == {"notes": ["F1"], "accent": 0.0, "slide": 0.0, "ghost": True}
     assert data["bass"][9]["accent"] == pytest.approx(0.98, abs=0.01)
+
+def test_composition_lifts_a_low_key_up_an_octave():
+    response = client.get("/api/composition", params={"date": "2027-04-01"})
+    data = response.json()
+    assert data["setting"]["key"] == "C"
+    assert data["bass"][0]["notes"] == ["C2"]
+    assert data["bass"][1]["notes"] == ["A#2"]

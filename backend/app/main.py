@@ -5,6 +5,7 @@ from astronomy.service import calculate_celestial_state
 from music.mapping import map_setting
 from music.models import Composition
 from music.sequencer import build_bass_pattern
+from music.producer import produce
 
 app = FastAPI(title="Epoch")
 
@@ -17,4 +18,5 @@ def composition(date: datetime.date, time: datetime.time | None = None) -> Compo
     request = CelestialRequest(date=date, time=time)
     state = calculate_celestial_state(request)
     setting = map_setting(state)
-    return Composition(setting=setting, bass=build_bass_pattern(state, setting))
+    raw_bass = build_bass_pattern(state, setting)
+    return Composition(setting=setting, bass=produce(raw_bass, setting))

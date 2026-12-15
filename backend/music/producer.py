@@ -14,4 +14,6 @@ def steady_register(pattern: list[BassStep], setting: MusicalSetting) -> list[Ba
     below_lowest = NOTE_NAMES.index(setting.key) < NOTE_NAMES.index(LOWEST_ROOT)
     octaves = 1 if below_lowest else 0
     return [replace(step, notes=tuple(shift_octave(note, octaves) for note in step.notes)) for step in pattern]
-    
+
+def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
+    return steady_register(pattern, setting)
