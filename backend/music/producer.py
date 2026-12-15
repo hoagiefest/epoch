@@ -34,7 +34,9 @@ def fold_step(step: BassStep, previous: int) -> BassStep:
     return shift_step(step, -1 if leap > 0 else 1)
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
-    return steady_register(pattern, setting)
+    pattern = steady_Register(pattern, setting)
+    pattern = fold_leaps(pattern)
+    return pattern
 
 def fold_leaps(pattern: list[BassStep]) -> list[BassStep]:
     folded = [pattern[0]]
