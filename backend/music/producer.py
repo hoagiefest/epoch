@@ -5,10 +5,17 @@ from music.models import BassStep, MusicalSetting
 
 LOWEST_ROOT = "E"
 
-def shift_octave(note: str, octaves: int) -> str:
+def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
-    octave = int(note[len(name):])
+    return name, int(note[len(name):])
+
+def shift_octave(note: str, octaves: int) -> str:
+    name, octave = split_note(note)
     return f"{name}{octave + octaves}"
+
+def pitch(note: str) -> int:
+    name, octave = split_note(note)
+    return octave * 12 + NOTE_NAMES.index(name)
 
 def steady_register(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     below_lowest = NOTE_NAMES.index(setting.key) < NOTE_NAMES.index(LOWEST_ROOT)
@@ -17,3 +24,4 @@ def steady_register(pattern: list[BassStep], setting: MusicalSetting) -> list[Ba
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     return steady_register(pattern, setting)
+

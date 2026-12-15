@@ -1,5 +1,5 @@
 from music.models import BassStep, MusicalSetting
-from music.producer import shift_octave, steady_register
+from music.producer import pitch, shift_octave, steady_register
 
 def test_shift_octave_moves_a_note_up():
     assert shift_octave("F1", 1) == "F2"
@@ -27,4 +27,13 @@ def test_the_highest_low_key_moves_up():
     setting = MusicalSetting(key="D#", scale="Dorian", tempo=140.0)
     pattern = [BassStep(notes=("D#1",))]
     assert steady_register(pattern, setting) == [BassStep(notes=("D#2",))]
-    
+
+def test_pitch_counts_semitones_from_the_bottom():
+    assert pitch("C1") == 12
+    assert pitch("B1") == 23
+
+def test_pitch_rises_by_one_across_the_octave_number_change():
+    assert pitch("C2") - pitch("B1") == 1
+
+def test_pitch_measures_a_leap():
+    assert pitch("A2") - pitch("B1") == 10
