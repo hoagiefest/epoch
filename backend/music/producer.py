@@ -8,6 +8,7 @@ MAX_LEAP = 7
 OCTAVE = 12
 KICK_EVERY = 4
 ACCENT_THRESHOLD = 0.5
+MAX_ACCENTS = 4
 
 def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
@@ -48,6 +49,11 @@ def clear_kick_ghosts(pattern: list[BassStep]) -> list[BassStep]:
 
 def switch_accents(pattern: list[BassStep]) -> list[BassStep]:
     return [replace(step, accent=1.0 if step.accent >= ACCENT_THRESHOLD else 0.0) for step in pattern]
+
+def cap_accents(pattern: list[BassStep]) -> list[BassStep]:
+    by_strength = sorted(range(len(pattern)), key=lambda index: pattern[index].accent, reverse=True)
+    keep = by_strength[:MAX_ACCENTS]
+    return [step if index in keep else replace(step, accent=0.0) for index, step in enumerate(pattern)]
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)

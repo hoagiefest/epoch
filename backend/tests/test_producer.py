@@ -1,5 +1,5 @@
 from music.models import BassStep, MusicalSetting
-from music.producer import clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
+from music.producer import cap_accents, clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
 
 GHOST = BassStep(notes=("F1",), ghost=True)
 PLANET = BassStep(notes=("A1",))
@@ -88,3 +88,18 @@ def test_weak_accents_switch_off():
 def test_an_accent_exactly_at_the_threshold_switches_on():
     pattern = [BassStep(notes=("F1",), accent=0.5)]
     assert switch_accents(pattern)[0].accent == 1.0
+
+def accents(*values: float) -> list[BassStep]:
+    return [BassStep(notes=("F1",), accent=value) for value in values]
+
+def test_only_the_four_strongest_accents_are_kept():
+    capped = cap_accents(accents(0.9, 0.2, 0.8, 0.7, 0.6, 0.95))
+    assert [step.accent for step in capped] == [0.9, 0.0, 0.8, 0.7, 0.0, 0.95]
+
+def test_four_or_fewer_accents_are_untouched():
+    pattern = accents(0.9, 0.0, 0.3, 0.7)
+    assert cap_accents(pattern) == pattern
+
+def test_ties_go_to_the_earlier_step():
+    capped = cap_accents(accents(1.0, 1.0, 1.0, 1.0, 1.0))
+    assert [step.accent for step in capped] == [1.0, 1.0, 1.0, 1.0, 0.0]
