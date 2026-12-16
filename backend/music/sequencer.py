@@ -57,8 +57,10 @@ def make_step(state: CelestialState, setting: MusicalSetting, names: list[str]) 
     if not names:
         return root_pulse(setting)
     notes = tuple(note_for_degree(setting.key, setting.scale, BODY_DEGREES[name], BASS_OCTAVE) for name in names)
+    tension = strongest_relationship(state, names, TENSE_ANGLES)
     return BassStep(
         notes=notes,
-        accent=strongest_relationship(state, names, TENSE_ANGLES),
+        accent=tension,
         slide=strongest_relationship(state, names, CLOSE_ANGLES),
+        tension = tension,
     )

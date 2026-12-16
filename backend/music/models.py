@@ -13,6 +13,7 @@ class BassStep:
     accent: float = 0.0
     slide: float = 0.0
     ghost: bool = False
+    tension: float = 0.0
 
 @dataclass(frozen=True)
 class Groove:

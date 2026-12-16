@@ -70,6 +70,8 @@ def test_tense_angle_accents_both_steps():
     pattern = build_bass_pattern(state, SETTING)
     assert pattern[0].accent == 0.8
     assert pattern[4].accent == 0.8
+    assert pattern[0].tension == 0.8
+    assert pattern[4].tension == 0.8
 
 def test_conjunction_slides():
     state = make_state({"Sun": 160, "Mercury": 165}, [make_relationship("Sun", "Mercury", 0, 0.5)])
