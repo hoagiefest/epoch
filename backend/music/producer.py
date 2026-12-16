@@ -59,4 +59,6 @@ def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)
     pattern = fold_leaps(pattern)
     pattern = clear_kick_ghosts(pattern)
+    pattern = cap_accents(pattern)
+    pattern = switch_accents(pattern)
     return pattern

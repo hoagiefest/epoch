@@ -17,7 +17,7 @@ def test_composition_for_2_september_2026():
     assert data["bass"][0]["notes"] == ["F1"]
     assert data["bass"][1]["notes"] == ["G1"]
     assert data["bass"][3] == {"notes": ["F1"], "accent": 0.0, "slide": 0.0, "ghost": True}
-    assert data["bass"][9]["accent"] == pytest.approx(0.98, abs=0.01)
+    assert data["bass"][9]["accent"] == 1.0
 
 def test_composition_lifts_a_low_key_up_an_octave():
     response = client.get("/api/composition", params={"date": "2027-04-01"})
@@ -40,3 +40,9 @@ def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
     assert data["bass"][4] == silent
     assert data["bass"][8] == silent
     assert data["bass"][12]["notes"] == ["C2"]
+
+def test_composition_switches_accents_on_or_off_on_2_september_2026():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    accents = [step["accent"] for step in response.json()["bass"]]
+    assert accents[9:15] == [1.0, 1.0, 0.0, 0.0, 1.0, 1.0]
+    assert accents[0] == 0.0
