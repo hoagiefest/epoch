@@ -52,3 +52,16 @@ def test_composition_plays_the_groove_cell_on_2_september_2026():
     bass = response.json()["bass"]
     assert bass[6] == {"notes": ["G2"], "accent": 0.0, "slide": 0.0, "ghost": True}
     assert bass[15]["notes"] == []
+
+def test_styles_endpoint_lists_every_style():
+    styles = client.get("/api/styles").json()
+    assert len(styles) == 6
+    assert styles["hard_techno"] == "Hard techno"
+
+def test_composition_uses_the_chosen_style():
+    response = client.get("/api/composition", params={"date": "2026-09-02", "style": "tech_house"})
+    assert response.json()["setting"] == {"key": "G", "scale": "Dorian", "tempo": 126.4}
+
+def test_an_unknown_style_is_rejected():
+    response = client.get("/api/composition", params={"date": "2026-09-02", "style": "polka"})
+    assert response.status_code == 400
