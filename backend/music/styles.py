@@ -32,6 +32,6 @@ STYLES = {
     "dubstep": Style(
         name="Dubstep",
         modes=("Phrygian", "Aeolian"),
-        tempo_slowest=140.0, tempo_fastest=140.0, bass_sound="acid",
+        tempo_slowest=140.0, tempo_fastest=140.0, bass_sound="wobble",
     ),
 }

@@ -30,8 +30,24 @@ function makeAcid(): Tone.MonoSynth {
   }).connect(sidechain)
 }
 
+function makeWobble(): Tone.MonoSynth {
+  const wobbleFilter = new Tone.Filter({ type: 'lowpass', Q: 8, rolloff: -24 }).connect(sidechain)
+  const lfo = new Tone.LFO({ frequency: '8n', min: 150, max: 2500 })
+  lfo.connect(wobbleFilter.frequency)
+  lfo.sync()
+  lfo.start(0)
+  return new Tone.MonoSynth({
+    volume: -14,
+    oscillator: { type: 'fatsawtooth', count: 3, spread: 30 }, 
+    filter: { type: 'lowpass', Q: 1, rolloff: -12 },
+    envelope: { attack: 0.01, decay: 0.1, sustain: 0.9, release: 0.1 },
+    filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1, baseFrequency: 8000, octaves: 0 },
+  }).connect(wobbleFilter)
+}
+
 const patches: Record<string, Tone.MonoSynth> = {
   acid: makeAcid(),
+  wobble: makeWobble(),
 }
 
 let bass = patches.acid

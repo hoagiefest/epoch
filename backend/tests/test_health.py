@@ -68,4 +68,4 @@ def test_an_unknown_style_is_rejected():
 
 def test_composition_says_which_bass_sound_to_use():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
-    assert response.json()["bass_sound"] == "acid"
+    assert response.json()["bass_sound"] == "wobble"
