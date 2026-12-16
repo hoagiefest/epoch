@@ -6,6 +6,7 @@ from music.models import MusicalSetting
 NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 DEGREES_PER_KEY = 30
 MODES = ("Locrian", "Phrygian", "Aeolian", "Dorian", "Mixolydian", "Ionian", "Lydian")
+TECHNO_MODES = ("Locrian", "Phrygian", "Aeolian", "Dorian")
 MOON_SPEED_SLOWEST = 11.8
 MOON_SPEED_FASTEST = 15.4
 TEMPO_SLOWEST = 138.0
@@ -19,9 +20,9 @@ def key_from_sun(longitude: float) -> str:
 def scale_from_moon_phase(separation: float) -> str:
     """Moon phase picks the mode: new moon (0°) is darkest, full moon (180°) brightest."""
     fullness = separation / 180
-    index = int(fullness * len(MODES))
-    index = min(index, len(MODES) - 1)
-    return MODES[index]
+    index = int(fullness * len(TECHNO_MODES))
+    index = min(index, len(TECHNO_MODES) - 1)
+    return TECHNO_MODES[index]
 
 def tempo_from_moon_speed(speed: float) -> float:
     """Moon's speed slides the tempo between TEMPO_SLOWEST and TEMPO_FASTEST."""

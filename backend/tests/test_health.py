@@ -12,7 +12,7 @@ def test_composition_for_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     assert response.status_code == 200
     data = response.json()
-    assert data["setting"] == {"key": "F", "scale": "Mixolydian", "tempo": 146.3}
+    assert data["setting"] == {"key": "F", "scale": "Aeolian", "tempo": 146.3}
     assert len(data["bass"]) == 16
     assert data["bass"][0]["notes"] == ["F1"]
     assert data["bass"][1]["notes"] == ["G1"]
