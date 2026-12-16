@@ -27,9 +27,11 @@ class Style:
     tempo_slowest: float
     tempo_fastest: float
     bass_sound: str
+    duck_level: float
 
 @dataclass(frozen=True)
 class Composition:
     setting: MusicalSetting
     bass: list[BassStep]
     bass_sound: str
+    duck_level: float

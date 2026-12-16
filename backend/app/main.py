@@ -29,4 +29,7 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
     setting = map_setting(state, chosen)
     raw_bass = build_bass_pattern(state, setting)
     groove = pick_groove(state, request)
-    return Composition(setting=setting, bass=produce(raw_bass, setting, groove), bass_sound=chosen.bass_sound)
+    return Composition(setting=setting, 
+    bass=produce(raw_bass, setting, groove), 
+    bass_sound=chosen.bass_sound, 
+    duck_level=chosen.duck_level,)

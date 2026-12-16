@@ -14,7 +14,6 @@ const GHOST_VELOCITY = 0.35
 const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
 const KICK_EVERY = 4
-const DUCK_LEVEL = 0.3
 const DUCK_ATTACK = 0.005
 const DUCK_RELEASE = 0.15
 
@@ -51,6 +50,7 @@ const patches: Record<string, Tone.MonoSynth> = {
 }
 
 let bass = patches.acid
+let duckLevel = 0.3
 
 const kick = new Tone.MembraneSynth({
   volume: -8,
@@ -61,7 +61,7 @@ const kick = new Tone.MembraneSynth({
 
 let pattern: BassStep[] = []
 let stepIndex = 0
-let pending: { bass: BassStep[]; tempo: number; sound: string } | null = null
+let pending: { bass: BassStep[]; tempo: number; sound: string; duck: number } | null = null
 
 function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
   return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
@@ -69,7 +69,7 @@ function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
 
 function duck(time: number) {
   sidechain.gain.setValueAtTime(1, time)
-  sidechain.gain.linearRampToValueAtTime(DUCK_LEVEL, time + DUCK_ATTACK)
+  sidechain.gain.linearRampToValueAtTime(duckLevel, time + DUCK_ATTACK)
   sidechain.gain.linearRampToValueAtTime(1, time + DUCK_ATTACK + DUCK_RELEASE)
 }
 
@@ -79,6 +79,7 @@ const loop = new Tone.Loop((time) => {
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
     bass.triggerRelease(time)
     bass = patches[pending.sound] ?? patches.acid
+    duckLevel = pending.duck
     pending = null
   }
   if (stepIndex % KICK_EVERY === 0) {
@@ -116,6 +117,6 @@ export function stop() {
     bass.triggerRelease()
 }
 
-export function applyComposition(newPattern: BassStep[], tempo: number, sound: string) {
-    pending = { bass: newPattern, tempo, sound }
+export function applyComposition(newPattern: BassStep[], tempo: number, sound: string, duck: number) {
+    pending = { bass: newPattern, tempo, sound, duck }
 }

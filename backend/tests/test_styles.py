@@ -12,3 +12,7 @@ def test_every_tempo_range_runs_slow_to_fast():
 
 def test_the_default_style_is_hard_techno():
     assert STYLES[DEFAULT_STYLE].name == "Hard techno"
+
+def test_every_duck_level_is_between_full_dip_and_none():
+    for style in STYLES.values():
+        assert 0.0 <= style.duck_level <= 1.0

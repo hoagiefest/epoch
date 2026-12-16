@@ -12,6 +12,7 @@ type Composition = {
   setting: MusicalSetting
   bass: BassStep[]
   bass_sound: string
+  duck_level: number
 }
 
 function shiftDate(date: string, days: number): string {
@@ -40,7 +41,7 @@ function App() {
   }, [date, style])
   useEffect(() => {
     if (composition === null) return
-    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound)
+    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound, composition.duck_level)
   }, [composition])
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
