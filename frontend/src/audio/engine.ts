@@ -42,7 +42,7 @@ function makeAcid(): Patch {
 }
 
 function makeWobble(): Patch {
-  const wobbleFilter = new Tone.Filter({ type: 'lowpass', WOBBLE_CLOSED, Q: 8, rolloff: -24 }).connect(sidechain)
+  const wobbleFilter = new Tone.Filter({ type: 'lowpass', frequency: WOBBLE_CLOSED, Q: 8, rolloff: -24 }).connect(sidechain)
   const synth = new Tone.MonoSynth({
     volume: -14,
     oscillator: { type: 'fatsawtooth', count: 3, spread: 30 }, 
