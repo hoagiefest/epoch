@@ -16,7 +16,7 @@ def test_composition_for_2_september_2026():
     assert len(data["bass"]) == 16
     assert data["bass"][0]["notes"] == ["G1"]
     assert data["bass"][1]["notes"] == ["A1"]
-    assert data["bass"][3] == {"notes": ["G1"], "accent": 0.0, "slide": 0.0, "ghost": True}
+    assert data["bass"][3] == {"notes": ["G1"], "accent": 0.0, "slide": 0.0, "ghost": True, "tension": 0.0}
     assert data["bass"][9]["accent"] == 1.0
 
 def test_composition_lifts_a_low_key_up_an_octave():
@@ -36,7 +36,7 @@ def test_composition_folds_big_leaps_on_2_september_2026():
 def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     data = response.json()
-    silent = {"notes": [], "accent": 0.0, "slide": 0.0, "ghost": False}
+    silent = {"notes": [], "accent": 0.0, "slide": 0.0, "ghost": False, "tension": 0.0}
     assert data["bass"][4] == silent
     assert data["bass"][8] == silent
     assert data["bass"][12]["notes"] == ["D2"]
@@ -50,7 +50,7 @@ def test_composition_switches_accents_on_or_off_on_2_september_2026():
 def test_composition_plays_the_groove_cell_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     bass = response.json()["bass"]
-    assert bass[6] == {"notes": ["G2"], "accent": 0.0, "slide": 0.0, "ghost": True}
+    assert bass[6] == {"notes": ["G2"], "accent": 0.0, "slide": 0.0, "ghost": True, "tension": 0.0}
     assert bass[15]["notes"] == []
 
 def test_styles_endpoint_lists_every_style():
@@ -70,3 +70,17 @@ def test_composition_says_which_bass_sound_to_use():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
     assert response.json()["bass_sound"] == "wobble"
     assert response.json()["duck_level"] == 0.85
+
+def test_composition_keeps_the_raw_tension_on_2_september_2026():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    step = response.json()["bass"][9]
+    assert step["accent"] == 1.0
+    assert step["tension"] == pytest.approx(0.98, abs=0.01)
+
+def test_the_pages_site_is_allowed_to_call_the_api():
+    response = client.get("/health", headers={"Origin": "https://hoagiefest.github.io"})
+    assert response.headers["access-control-allow-origin"] == "https://hoagiefest.github.io"
+
+def test_other_sites_are_not_allowed():
+    response = client.get("/health", headers={"Origin": "https://example.com"})
+    assert "access-control-allow-origin" not in response.headers

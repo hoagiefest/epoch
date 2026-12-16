@@ -8,8 +8,11 @@ from music.sequencer import build_bass_pattern
 from music.producer import produce
 from music.groove import pick_groove
 from music.styles import DEFAULT_STYLE, STYLES
+from fastapi.middleware.cors import CORSMiddleware
 
+ALLOWED_ORIGINS = ["https://hoagiefest.github.io"]
 app = FastAPI(title="Epoch")
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET"])
 
 @app.get("/health")
 def health() -> dict[str, str]:
