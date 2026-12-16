@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { applyComposition, start, stop, type BassStep } from './audio/engine'
+import { applyComposition, start, stop, type BassStep, type Drums } from './audio/engine'
 
 type MusicalSetting = {
   key: string
@@ -13,6 +13,7 @@ type Composition = {
   bass: BassStep[]
   bass_sound: string
   duck_level: number
+  drums: Drums
 }
 
 function shiftDate(date: string, days: number): string {
@@ -43,7 +44,7 @@ function App() {
   }, [date, style])
   useEffect(() => {
     if (composition === null) return
-    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound, composition.duck_level)
+    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound, composition.duck_level, composition.drums)
   }, [composition])
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {

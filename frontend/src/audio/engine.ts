@@ -8,6 +8,8 @@ export type BassStep = {
   tension: number
 } 
 
+export type Drums = Record<string, boolean[]>
+
 const STEPS = 16
 const BASE_VELOCITY = 0.6
 const ACCENT_BOOST = 0.4
@@ -61,6 +63,7 @@ const patches: Record<string, Patch> = {
 let patch = patches.acid
 let bass = patch.synth
 let duckLevel = 0.3
+let drums: Drums = {}
 
 const kick = new Tone.MembraneSynth({
   volume: -8,
@@ -69,9 +72,24 @@ const kick = new Tone.MembraneSynth({
   envelope: { attack: 0.001, decay: 0.4, sustain: 0, release: 0.1 },
 }).toDestination()
 
+const snareTone = new Tone.Filter({ type: 'bandpass', frequency: 1800, Q: 0.8 }).toDestination()
+
+const snare = new Tone.NoiseSynth({
+  volume: -12,
+  noise: { type: 'white' },
+  envelope: { attack: 0.001, decay: 0.18, sustain: 0 },
+}).connect(snareTone)
+
+const snareBody = new Tone.MembraneSynth({
+  volume: -18,
+  pitchDecay: 0.02,
+  octaves: 2,
+  envelope: { attack: 0.001, decay: 0.12, sustain: 0, release: 0.05 },
+}).toDestination()
+
 let pattern: BassStep[] = []
 let stepIndex = 0
-let pending: { bass: BassStep[]; tempo: number; sound: string; duck: number } | null = null
+let pending: { bass: BassStep[]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
 let wobbleCycle = 4
 let wobblePosition = 0
 
@@ -83,6 +101,11 @@ function duck(time: number) {
   sidechain.gain.setValueAtTime(1, time)
   sidechain.gain.linearRampToValueAtTime(duckLevel, time + DUCK_ATTACK)
   sidechain.gain.linearRampToValueAtTime(1, time + DUCK_ATTACK + DUCK_RELEASE)
+}
+
+function playSnare(time: number) {
+  snare.triggerAttackRelease('16n', time)
+  snareBody.triggerAttackRelease('G2', '16n', time)
 }
 
 function playLegato(step: BassStep | undefined, time: number) {
@@ -128,11 +151,15 @@ const loop = new Tone.Loop((time) => {
     patch = patches[pending.sound] ?? patches.acid
     bass = patch.synth
     duckLevel = pending.duck
+    drums = pending.drums
     pending = null
   }
-  if (stepIndex % KICK_EVERY === 0) {
+  if (drums.kick?.[stepIndex]) {
     kick.triggerAttackRelease('C1', '16n', time)
     duck(time)
+  }
+  if (drums.snare?.[stepIndex]) {
+    playSnare(time)
   }
   const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
   const step = pattern[(stepIndex)]
@@ -169,6 +196,6 @@ export function stop() {
     bass.triggerRelease()
 }
 
-export function applyComposition(newPattern: BassStep[], tempo: number, sound: string, duck: number) {
-    pending = { bass: newPattern, tempo, sound, duck }
+export function applyComposition(newPattern: BassStep[], tempo: number, sound: string, duck: number, newDrums: Drums) {
+    pending = { bass: newPattern, tempo, sound, duck, drums: newDrums }
 }
