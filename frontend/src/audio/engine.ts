@@ -17,12 +17,17 @@ const GLIDE_RANGE = 0.05
 const KICK_EVERY = 4
 const DUCK_ATTACK = 0.005
 const DUCK_RELEASE = 0.15
+const WOBBLE_CLOSED = 150
+const WOBBLE_OPEN = 2500
+const CALM_TENSION = 0.33
+const STRONG_TENSION = 0.66
 
 const sidechain = new Tone.Gain(1). toDestination()
 
 type Patch = {
   synth: Tone.MonoSynth
   legato: boolean
+  filter?: Tone.Filter
 }
 
 function makeAcid(): Patch {
@@ -37,11 +42,7 @@ function makeAcid(): Patch {
 }
 
 function makeWobble(): Patch {
-  const wobbleFilter = new Tone.Filter({ type: 'lowpass', Q: 8, rolloff: -24 }).connect(sidechain)
-  const lfo = new Tone.LFO({ frequency: '8n', min: 150, max: 2500 })
-  lfo.connect(wobbleFilter.frequency)
-  lfo.sync()
-  lfo.start(0)
+  const wobbleFilter = new Tone.Filter({ type: 'lowpass', WOBBLE_CLOSED, Q: 8, rolloff: -24 }).connect(sidechain)
   const synth = new Tone.MonoSynth({
     volume: -14,
     oscillator: { type: 'fatsawtooth', count: 3, spread: 30 }, 
@@ -49,7 +50,7 @@ function makeWobble(): Patch {
     envelope: { attack: 0.01, decay: 0.1, sustain: 0.9, release: 0.1 },
     filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1, baseFrequency: 8000, octaves: 0 },
   }).connect(wobbleFilter)
-  return { synth, legato: true }
+  return { synth, legato: true, filter: wobbleFilter}
 }
 
 const patches: Record<string, Patch> = {
@@ -71,6 +72,8 @@ const kick = new Tone.MembraneSynth({
 let pattern: BassStep[] = []
 let stepIndex = 0
 let pending: { bass: BassStep[]; tempo: number; sound: string; duck: number } | null = null
+let wobbleCycle = 4
+let wobblePosition = 0
 
 function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
   return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
@@ -83,13 +86,38 @@ function duck(time: number) {
 }
 
 function playLegato(step: BassStep | undefined, time: number) {
-  if (step === undefined || step.notes.length === 0) return
-  if (step.ghost) {
-    bass.setNote(step.notes[0], time)
-    return
+  if (step !== undefined && step.notes.length > 0) {
+    if (step.ghost) {
+      bass.setNote(step.notes[0], time)
+    } else {
+      wobbleCycle = stepsPerWobble(step.tension)
+      wobblePosition = 0
+      const velocity = BASE_VELOCITY + ACCENT_BOOST * step.accent
+      bass.triggerAttack(step.notes[0], time, velocity)
+    }
   }
-  const velocity = BASE_VELOCITY + ACCENT_BOOST * step.accent
-  bass.triggerAttack(step.notes[0], time, velocity)
+  if (patch.filter !== undefined) wobble(patch.filter, time)
+  wobblePosition += 1
+}
+
+function stepsPerWobble(tension: number) {
+  if (tension >= STRONG_TENSION) return 1
+  if (tension >= CALM_TENSION) return 2
+  return 4
+}
+
+function wobbleFrequency(cycles: number) {
+  const phase = cycles %1
+  const openness = 1 - Math.abs(2 * phase - 1)
+  return WOBBLE_CLOSED + (WOBBLE_OPEN - WOBBLE_CLOSED) * openness
+}
+
+function wobble(filter: Tone.Filter, time: number) {
+  const sixteenth = Tone.Time('16n').toSeconds()
+  const [start, middle, end] = [0, 0.5, 1].map((offset) => wobbleFrequency((wobblePosition + offset) / wobbleCycle))
+  filter.frequency.setValueAtTime(start, time)
+  filter.frequency.linearRampToValueAtTime(middle, time + sixteenth / 2)
+  filter.frequency.linearRampToValueAtTime(end, time + sixteenth)
 }
 
 const loop = new Tone.Loop((time) => {
