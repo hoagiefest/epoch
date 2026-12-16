@@ -1,4 +1,3 @@
-from music.mapping import MODES
 from music.scales import SCALE_STEPS, note_for_degree
 
 def test_degree_one_is_the_key():
@@ -15,6 +14,10 @@ def test_scale_changes_the_note():
     assert note_for_degree("C", "Ionian", 3, 2) == "E2"
     assert note_for_degree("C", "Aeolian", 3, 2) == "D#2"
 
-def test_every_mode_has_seven_steps():
-    for mode in MODES:
-        assert len(SCALE_STEPS[mode]) == 7
+def test_every_scale_has_seven_steps():
+    for steps in SCALE_STEPS.values():
+        assert len(steps) == 7
+
+def test_harmonic_minor_raises_the_seventh():
+    assert note_for_degree("A", "Harmonic minor", 7, 2) == "G#3"
+

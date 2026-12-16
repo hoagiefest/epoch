@@ -21,6 +21,14 @@ class Groove:
     turnaround: str
 
 @dataclass(frozen=True)
+class Style:
+    name: str
+    modes: tuple[str, ...]
+    tempo_slowest: float
+    tempo_fastest: float
+    bass_sound: str
+
+@dataclass(frozen=True)
 class Composition:
     setting: MusicalSetting
     bass: list[BassStep]

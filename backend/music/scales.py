@@ -9,6 +9,7 @@ SCALE_STEPS = {
     "Mixolydian": (0, 2, 4, 5, 7, 9, 10),
     "Ionian": (0, 2, 4, 5, 7, 9, 11),
     "Lydian": (0, 2, 4, 6, 7, 9, 11),
+    "Harmonic minor": (0, 2, 3, 5, 7, 8, 11),
 }
 
 def note_for_degree(key: str, scale: str, degree: int, octave: int) -> str:

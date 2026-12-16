@@ -1,0 +1,14 @@
+from music.scales import SCALE_STEPS
+from music.styles import DEFAULT_STYLE, STYLES
+
+def test_every_style_uses_known_scales():
+    for style in STYLES.values():
+        for mode in style.modes:
+            assert mode in SCALE_STEPS
+
+def test_every_tempo_range_runs_slow_to_fast():
+    for style in STYLES.values():
+        assert style.tempo_slowest <= style.tempo_fastest
+
+def test_the_default_style_is_hard_techno():
+    assert STYLES[DEFAULT_STYLE].name == "Hard techno"
