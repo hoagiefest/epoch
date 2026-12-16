@@ -12,7 +12,7 @@ STYLES = {
     "tech_house": Style(
         name="Tech house",
         modes=("Aeolian", "Dorian", "Mixolydian"),
-        tempo_slowest=124.0, tempo_fastest=128.0, bass_sound="acid",
+        tempo_slowest=126.0, tempo_fastest=132.0, bass_sound="acid",
     ),
     "trance": Style(
         name="Trance",

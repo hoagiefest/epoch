@@ -11,6 +11,7 @@ type MusicalSetting = {
 type Composition = {
   setting: MusicalSetting
   bass: BassStep[]
+  bass_sound: string
 }
 
 function shiftDate(date: string, days: number): string {

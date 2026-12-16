@@ -39,5 +39,5 @@ def test_map_setting_for_2_september_2026():
 
 def test_map_setting_follows_the_style():
     state = calculate_celestial_state(CelestialRequest(date=datetime.date(2026, 9, 2)))
-    assert map_setting(state, STYLES["tech_house"]) == MusicalSetting(key="G", scale="Dorian", tempo=126.4)
+    assert map_setting(state, STYLES["tech_house"]) == MusicalSetting(key="G", scale="Dorian", tempo=129.5)
     assert map_setting(state, STYLES["dubstep"]) == MusicalSetting(key="G", scale="Aeolian", tempo=140.0)

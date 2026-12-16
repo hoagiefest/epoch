@@ -32,3 +32,4 @@ class Style:
 class Composition:
     setting: MusicalSetting
     bass: list[BassStep]
+    bass_sound: str

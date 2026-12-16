@@ -23,9 +23,10 @@ def list_styles() -> dict[str, str]:
 def composition(date: datetime.date, time: datetime.time | None = None, style: str = DEFAULT_STYLE) -> Composition:
     if style not in STYLES:
         raise HTTPException(status_code=400, detail=f"Unknown style: {style}")
+    chosen = STYLES[style]
     request = CelestialRequest(date=date, time=time)
     state = calculate_celestial_state(request)
-    setting = map_setting(state, STYLES[style])
+    setting = map_setting(state, chosen)
     raw_bass = build_bass_pattern(state, setting)
     groove = pick_groove(state, request)
-    return Composition(setting=setting, bass=produce(raw_bass, setting, groove))
+    return Composition(setting=setting, bass=produce(raw_bass, setting, groove), bass_sound=chosen.bass_sound)

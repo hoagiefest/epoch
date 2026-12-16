@@ -60,8 +60,12 @@ def test_styles_endpoint_lists_every_style():
 
 def test_composition_uses_the_chosen_style():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "tech_house"})
-    assert response.json()["setting"] == {"key": "G", "scale": "Dorian", "tempo": 126.4}
+    assert response.json()["setting"] == {"key": "G", "scale": "Dorian", "tempo": 129.5}
 
 def test_an_unknown_style_is_rejected():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "polka"})
     assert response.status_code == 400
+
+def test_composition_says_which_bass_sound_to_use():
+    response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
+    assert response.json()["bass_sound"] == "acid"
