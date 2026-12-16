@@ -1,15 +1,16 @@
-from music.mapping import key_from_sun, map_setting, scale_from_moon_phase, tempo_from_moon_speed
+from music.mapping import key_from_moon, map_setting, scale_from_moon_phase, tempo_from_moon_speed
 import datetime
 from astronomy.models import CelestialRequest
 from astronomy.service import calculate_celestial_state
 from music.models import MusicalSetting
 
-def test_key_from_sun_picks_a_30_degree_slice():
-    assert key_from_sun(0) == "C"
-    assert key_from_sun(29.9) == "C"
-    assert key_from_sun(30) == "C#"
-    assert key_from_sun(160.04) == "F"
-    assert key_from_sun(359.9) == "B"
+def test_key_from_moon_walks_the_circle_of_fifths():
+    assert key_from_moon(0) == "C"
+    assert key_from_moon(29.9) == "C"
+    assert key_from_moon(30) == "G"
+    assert key_from_moon(60) == "D"
+    assert key_from_moon(90) == "A"
+    assert key_from_moon(359.9) == "F"
 
 def test_scale_from_moon_phase_runs_through_the_dark_modes():
     assert scale_from_moon_phase(0) == "Locrian"
@@ -31,4 +32,4 @@ def test_tempo_from_moon_speed_stays_in_range():
 
 def test_map_setting_for_2_september_2026():
     state = calculate_celestial_state(CelestialRequest(date=datetime.date(2026, 9, 2)))
-    assert map_setting(state) == MusicalSetting(key="F", scale="Aeolian", tempo=146.3)
+    assert map_setting(state) == MusicalSetting(key="G", scale="Aeolian", tempo=146.3)

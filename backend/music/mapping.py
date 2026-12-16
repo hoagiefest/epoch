@@ -11,11 +11,12 @@ MOON_SPEED_SLOWEST = 11.8
 MOON_SPEED_FASTEST = 15.4
 TEMPO_SLOWEST = 138.0
 TEMPO_FASTEST = 152.0
+FIFTH = 7
 
-def key_from_sun(longitude: float) -> str:
-    """The Sun's 30° slice of the sky picks the root note; 0° (March equinox) is C."""
-    index = int(normalize_angle(longitude) // DEGREES_PER_KEY)
-    return NOTE_NAMES[index]
+def key_from_moon(longitude: float) -> str:
+    """The Moon's 30 deg slice determines root, walking the circle of fifths. 0 deg is C."""
+    slice_index = int(normalize_angle(longitude) // DEGREES_PER_KEY) % len(NOTE_NAMES)
+    return NOTE_NAMES[(slice_index * FIFTH) % len(NOTE_NAMES)]
 
 def scale_from_moon_phase(separation: float) -> str:
     """Moon phase picks the mode: new moon (0°) is darkest, full moon (180°) brightest."""
@@ -32,13 +33,13 @@ def tempo_from_moon_speed(speed: float) -> float:
     return round(tempo, 1)
 
 def map_setting(state: CelestialState) -> MusicalSetting:
-    """The musical setting for a sky: Sun picks the key, Moon picks scale and tempo."""
+    """The musical setting for a sky: Moon picks key, scale, and tempo."""
     bodies = {body.name: body for body in state.bodies}
     sun = bodies["Sun"]
     moon = bodies["Moon"]
     phase = angular_separation(sun.longitude, moon.longitude)
     return MusicalSetting(
-        key=key_from_sun(sun.longitude),
+        key=key_from_moon(moon.longitude),
         scale=scale_from_moon_phase(phase),
         tempo=tempo_from_moon_speed(moon.angular_velocity),
     )

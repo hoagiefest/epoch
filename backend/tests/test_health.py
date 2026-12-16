@@ -20,11 +20,11 @@ def test_composition_for_2_september_2026():
     assert data["bass"][9]["accent"] == 1.0
 
 def test_composition_lifts_a_low_key_up_an_octave():
-    response = client.get("/api/composition", params={"date": "2027-04-01"})
+    response = client.get("/api/composition", params={"date": "2026-09-27"})
     data = response.json()
     assert data["setting"]["key"] == "C"
     assert data["bass"][0]["notes"] == ["C2"]
-    assert data["bass"][5]["notes"] == ["F2"]
+    assert data["bass"][7]["notes"] == ["G2"]
 
 def test_composition_folds_big_leaps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
