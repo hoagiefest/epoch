@@ -5,6 +5,7 @@ export type BassStep = {
   accent: number
   slide: number
   ghost: boolean
+  tension: number
 } 
 
 const STEPS = 16
@@ -19,37 +20,45 @@ const DUCK_RELEASE = 0.15
 
 const sidechain = new Tone.Gain(1). toDestination()
 
-function makeAcid(): Tone.MonoSynth {
-  return new Tone.MonoSynth({
+type Patch = {
+  synth: Tone.MonoSynth
+  legato: boolean
+}
+
+function makeAcid(): Patch {
+  const synth = new Tone.MonoSynth({
     volume: -12,
     oscillator: { type: 'sawtooth' },
     filter: { type: 'lowpass', Q: 6, rolloff: -24 },
     envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
     filterEnvelope: { attack: 0.005, decay: 0.2, sustain: 0.1, release: 0.2, baseFrequency: 200, octaves: 3 },    
   }).connect(sidechain)
+  return { synth, legato: false }
 }
 
-function makeWobble(): Tone.MonoSynth {
+function makeWobble(): Patch {
   const wobbleFilter = new Tone.Filter({ type: 'lowpass', Q: 8, rolloff: -24 }).connect(sidechain)
   const lfo = new Tone.LFO({ frequency: '8n', min: 150, max: 2500 })
   lfo.connect(wobbleFilter.frequency)
   lfo.sync()
   lfo.start(0)
-  return new Tone.MonoSynth({
+  const synth = new Tone.MonoSynth({
     volume: -14,
     oscillator: { type: 'fatsawtooth', count: 3, spread: 30 }, 
     filter: { type: 'lowpass', Q: 1, rolloff: -12 },
     envelope: { attack: 0.01, decay: 0.1, sustain: 0.9, release: 0.1 },
     filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1, baseFrequency: 8000, octaves: 0 },
   }).connect(wobbleFilter)
+  return { synth, legato: true }
 }
 
-const patches: Record<string, Tone.MonoSynth> = {
+const patches: Record<string, Patch> = {
   acid: makeAcid(),
   wobble: makeWobble(),
 }
 
-let bass = patches.acid
+let patch = patches.acid
+let bass = patch.synth
 let duckLevel = 0.3
 
 const kick = new Tone.MembraneSynth({
@@ -73,12 +82,19 @@ function duck(time: number) {
   sidechain.gain.linearRampToValueAtTime(1, time + DUCK_ATTACK + DUCK_RELEASE)
 }
 
+function playLegato(step: BassStep | undefined, time: number) {
+  if (step === undefined || step.notes.length === 0 || step.ghost) return
+  const velocity = BASE_VELOCITY + ACCENT_BOOST * step.accent
+  bass.triggerAttack(step.notes[0], time, velocity)
+}
+
 const loop = new Tone.Loop((time) => {
   if (stepIndex === 0 && pending !== null) {
     pattern = pending.bass
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
     bass.triggerRelease(time)
-    bass = patches[pending.sound] ?? patches.acid
+    patch = patches[pending.sound] ?? patches.acid
+    bass = patch.synth
     duckLevel = pending.duck
     pending = null
   }
@@ -90,6 +106,10 @@ const loop = new Tone.Loop((time) => {
   const step = pattern[(stepIndex)]
   stepIndex = (stepIndex + 1) % STEPS
   const next = pattern[stepIndex]
+  if (patch.legato) {
+    playLegato(step, time)
+    return
+  }
   if (step === undefined || step.notes.length === 0) return
   const note = step.notes[0]
   if (slidesInto(previous, step)) {
