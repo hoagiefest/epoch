@@ -1,8 +1,9 @@
-from music.models import BassStep, MusicalSetting
-from music.producer import cap_accents, clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
+from music.models import BassStep, Groove, MusicalSetting
+from music.producer import apply_groove, cap_accents, clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
 
 GHOST = BassStep(notes=("F1",), ghost=True)
 PLANET = BassStep(notes=("A1",))
+BAR_OF_GHOSTS = [GHOST] * 16
 
 def test_shift_octave_moves_a_note_up():
     assert shift_octave("F1", 1) == "F2"
@@ -103,3 +104,26 @@ def test_four_or_fewer_accents_are_untouched():
 def test_ties_go_to_the_earlier_step():
     capped = cap_accents(accents(1.0, 1.0, 1.0, 1.0, 1.0))
     assert [step.accent for step in capped] == [1.0, 1.0, 1.0, 1.0, 0.0]
+
+def test_the_rhythm_rests_where_the_cell_rests():
+    grooved = apply_groove(BAR_OF_GHOSTS, Groove("gallop", "flat", "none"))
+    assert grooved[3] == BassStep()
+    assert grooved[2] == GHOST
+
+def test_the_octave_shape_lifts_its_slot():
+    grooved = apply_groove(BAR_OF_GHOSTS, Groove("rolling", "bounce", "none"))
+    assert grooved[2] == BassStep(notes=("F2",), ghost=True)
+
+def test_planets_and_downbeats_are_left_alone():
+    pattern = [GHOST, GHOST, PLANET, GHOST, GHOST]
+    grooved = apply_groove(pattern, Groove("offbeat", "peak", "none"))
+    assert grooved[2] == PLANET
+    assert grooved[4] == GHOST
+
+def test_a_fill_sounds_every_slot_of_the_last_beat():
+    grooved = apply_groove(BAR_OF_GHOSTS, Groove("offbeat", "flat", "fill"))
+    assert grooved[13:16] == [GHOST, GHOST, GHOST]
+
+def test_a_breath_rests_the_last_beat():
+    grooved = apply_groove(BAR_OF_GHOSTS, Groove("rolling", "flat", "breath"))
+    assert grooved[13:16] == [BassStep(), BassStep(), BassStep()]

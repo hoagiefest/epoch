@@ -1,7 +1,8 @@
 """The producer polishes the sky's raw pattern so most dates can sound good"""
 from dataclasses import replace
 from music.mapping import NOTE_NAMES
-from music.models import BassStep, MusicalSetting
+from music.groove import OCTAVE_SHAPES, RHYTHMS
+from music.models import BassStep, Groove, MusicalSetting
 
 LOWEST_ROOT = "E"
 MAX_LEAP = 7
@@ -9,6 +10,8 @@ OCTAVE = 12
 KICK_EVERY = 4
 ACCENT_THRESHOLD = 0.5
 MAX_ACCENTS = 4
+STEPS_PER_BEAT = 4
+LAST_BEAT_START = 12
 
 def split_note(note: str) -> tuple[str, int]:
     name = note.rstrip("0123456789")
@@ -54,6 +57,23 @@ def cap_accents(pattern: list[BassStep]) -> list[BassStep]:
     by_strength = sorted(range(len(pattern)), key=lambda index: pattern[index].accent, reverse=True)
     keep = by_strength[:MAX_ACCENTS]
     return [step if index in keep else replace(step, accent=0.0) for index, step in enumerate(pattern)]
+
+def groove_step(step: BassStep, index: int, groove: Groove) -> BassStep:
+    position = index % STEPS_PER_BEAT
+    if not step.ghost or position == 0:
+        return step
+    slot = position - 1
+    sounds = RHYTHMS[groove.rhythm][slot]
+    if index >= LAST_BEAT_START and groove.turnaround == "fill":
+        sounds = True
+    if index >= LAST_BEAT_START and groove.turnaround == "breath":
+        sounds = False
+    if not sounds:
+        return BassStep()
+    return shift_step(step, OCTAVE_SHAPES[groove.octave_shape][slot])
+
+def apply_groove(pattern: list[BassStep], groove: Groove) -> list[BassStep]:
+    return [groove_step(step, index, groove) for index, step in enumerate(pattern)]
 
 def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
     pattern = steady_register(pattern, setting)
