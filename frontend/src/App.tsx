@@ -58,7 +58,7 @@ function App() {
     <main>
       <h1>Epoch</h1>
       <button onClick={() => setDate(shiftDate(date, -1))} disabled={date === ''}>
-        ◀
+        ← Prev day
       </button>
       <input
         type="date"
@@ -66,7 +66,10 @@ function App() {
         onChange={(e) => setDate(e.target.value)}
       />
       <button onClick={() => setDate(shiftDate(date, 1))} disabled={date === ''}>
-        ▶
+        Next day →
+      </button>
+      <button onClick={togglePlay}>
+        {playing ? 'Stop' : 'Play'}
       </button>
       {composition === null ? (
         <p>Reading the sky...</p>
