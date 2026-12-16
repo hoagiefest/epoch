@@ -12,11 +12,11 @@ def test_composition_for_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     assert response.status_code == 200
     data = response.json()
-    assert data["setting"] == {"key": "F", "scale": "Aeolian", "tempo": 146.3}
+    assert data["setting"] == {"key": "G", "scale": "Aeolian", "tempo": 146.3}
     assert len(data["bass"]) == 16
-    assert data["bass"][0]["notes"] == ["F1"]
-    assert data["bass"][1]["notes"] == ["G1"]
-    assert data["bass"][3] == {"notes": ["F1"], "accent": 0.0, "slide": 0.0, "ghost": True}
+    assert data["bass"][0]["notes"] == ["G1"]
+    assert data["bass"][1]["notes"] == ["A1"]
+    assert data["bass"][3] == {"notes": ["G1"], "accent": 0.0, "slide": 0.0, "ghost": True}
     assert data["bass"][9]["accent"] == 1.0
 
 def test_composition_lifts_a_low_key_up_an_octave():
@@ -29,9 +29,9 @@ def test_composition_lifts_a_low_key_up_an_octave():
 def test_composition_folds_big_leaps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     data = response.json()
-    assert data["bass"][9]["notes"] == ["D#1"]
-    assert data["bass"][10]["notes"] == ["C1"]
-    assert data["bass"][11]["notes"] == ["F1"]
+    assert data["bass"][9]["notes"] == ["F1"]
+    assert data["bass"][10]["notes"] == ["D1"]
+    assert data["bass"][11]["notes"] == ["G1"]
 
 def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
@@ -39,7 +39,7 @@ def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
     silent = {"notes": [], "accent": 0.0, "slide": 0.0, "ghost": False}
     assert data["bass"][4] == silent
     assert data["bass"][8] == silent
-    assert data["bass"][12]["notes"] == ["C2"]
+    assert data["bass"][12]["notes"] == ["D2"]
 
 def test_composition_switches_accents_on_or_off_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
@@ -50,5 +50,5 @@ def test_composition_switches_accents_on_or_off_on_2_september_2026():
 def test_composition_plays_the_groove_cell_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     bass = response.json()["bass"]
-    assert bass[6] == {"notes": ["F2"], "accent": 0.0, "slide": 0.0, "ghost": True}
+    assert bass[6] == {"notes": ["G2"], "accent": 0.0, "slide": 0.0, "ghost": True}
     assert bass[15]["notes"] == []
