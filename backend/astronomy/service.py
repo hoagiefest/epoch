@@ -1,12 +1,24 @@
 import datetime
+import functools
 
 from skyfield.api import Loader
 from astronomy.models import CelestialBodyState, CelestialRequest, CelestialState
 from astronomy.angles import signed_difference
 from astronomy.relationships import build_relationships
+from pathlib import Path
 
 NOON = datetime.time(12,0)
-load = Loader("../data/ephemeris")
+EPHEMERIS_DIR = Path(__file__).resolve().parents[2] / "data" / "ephemeris"
+load = Loader(str(EPHEMERIS_DIR))
+
+@functools.cache
+def ephemeris():
+    return load("de440s.bsp")
+
+@functools.cache
+def timescale():
+    return load.timescale()
+
 BODIES = {
     "Sun": "sun",
     "Moon": "moon",
@@ -52,8 +64,8 @@ def _observe_body(name: str, earth, body, t) -> CelestialBodyState:
 def calculate_celestial_state(request: CelestialRequest) -> CelestialState:
     timestamp = resolve_timestamp(request)
 
-    ts = load.timescale()
-    eph = load("de440s.bsp")
+    ts = timescale()
+    eph = ephemeris()
     earth = eph["earth"]
     t = ts.from_datetime(timestamp)
 
