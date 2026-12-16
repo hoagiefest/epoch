@@ -29,6 +29,7 @@ class Style:
     tempo_fastest: float
     bass_sound: str
     duck_level: float
+    drums: str
 
 @dataclass(frozen=True)
 class Composition:
@@ -36,3 +37,4 @@ class Composition:
     bass: list[BassStep]
     bass_sound: str
     duck_level: float
+    drums: dict[str, list[bool]]

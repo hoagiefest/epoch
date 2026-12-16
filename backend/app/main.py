@@ -8,6 +8,7 @@ from music.sequencer import build_bass_pattern
 from music.producer import produce
 from music.groove import pick_groove
 from music.styles import DEFAULT_STYLE, STYLES
+from music.drums import drum_hits
 from fastapi.middleware.cors import CORSMiddleware
 
 ALLOWED_ORIGINS = ["https://hoagiefest.github.io"]
@@ -35,4 +36,6 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
     return Composition(setting=setting, 
     bass=produce(raw_bass, setting, groove), 
     bass_sound=chosen.bass_sound, 
-    duck_level=chosen.duck_level,)
+    duck_level=chosen.duck_level,
+    drums=drum_hits(chosen.drums)
+    )

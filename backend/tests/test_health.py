@@ -84,3 +84,8 @@ def test_the_pages_site_is_allowed_to_call_the_api():
 def test_other_sites_are_not_allowed():
     response = client.get("/health", headers={"Origin": "https://example.com"})
     assert "access-control-allow-origin" not in response.headers
+
+def test_dubstep_sends_half_time_drums():
+    response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
+    kick = response.json()["drums"]["kick"]
+    assert [step for step, hit in enumerate(kick) if hit] == [0, 10]
