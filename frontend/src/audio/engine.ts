@@ -16,7 +16,6 @@ const ACCENT_BOOST = 0.4
 const GHOST_VELOCITY = 0.35
 const MIN_GLIDE = 0.05
 const GLIDE_RANGE = 0.05
-const KICK_EVERY = 4
 const DUCK_ATTACK = 0.005
 const DUCK_RELEASE = 0.15
 const WOBBLE_CLOSED = 150
