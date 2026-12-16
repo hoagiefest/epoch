@@ -47,8 +47,8 @@ def fold_leaps(pattern: list[BassStep]) -> list[BassStep]:
         folded.append(step)
     return folded
 
-def clear_kick_ghosts(pattern: list[BassStep]) -> list[BassStep]:
-    return [BassStep() if step.ghost and index % KICK_EVERY == 0 else step for index, step in enumerate(pattern)]
+def clear_kick_ghosts(pattern: list[BassStep], kicks: list[bool]) -> list[BassStep]:
+    return [BassStep() if step.ghost and kick else step for step, kick in zip(pattern, kicks)]
 
 def switch_accents(pattern: list[BassStep]) -> list[BassStep]:
     return [replace(step, accent=1.0 if step.accent >= ACCENT_THRESHOLD else 0.0) for step in pattern]
@@ -75,11 +75,11 @@ def groove_step(step: BassStep, index: int, groove: Groove) -> BassStep:
 def apply_groove(pattern: list[BassStep], groove: Groove) -> list[BassStep]:
     return [groove_step(step, index, groove) for index, step in enumerate(pattern)]
 
-def produce(pattern: list[BassStep], setting: MusicalSetting, groove: Groove) -> list[BassStep]:
+def produce(pattern: list[BassStep], setting: MusicalSetting, groove: Groove, kicks: list[bool]) -> list[BassStep]:
     pattern = steady_register(pattern, setting)
     pattern = fold_leaps(pattern)
     pattern = apply_groove(pattern, groove)
-    pattern = clear_kick_ghosts(pattern)
+    pattern = clear_kick_ghosts(pattern, kicks)
     pattern = cap_accents(pattern)
     pattern = switch_accents(pattern)
     return pattern

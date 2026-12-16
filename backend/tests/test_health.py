@@ -89,3 +89,10 @@ def test_dubstep_sends_half_time_drums():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
     kick = response.json()["drums"]["kick"]
     assert [step for step, hit in enumerate(kick) if hit] == [0, 10]
+
+def test_dubstep_keeps_ghosts_where_techno_would_clear_them():
+    response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
+    bass = response.json()["bass"]
+    assert bass[4]["notes"] == ["G1"]
+    assert bass[4]["ghost"] is True
+

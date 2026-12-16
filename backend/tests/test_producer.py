@@ -1,9 +1,11 @@
 from music.models import BassStep, Groove, MusicalSetting
 from music.producer import apply_groove, cap_accents, clear_kick_ghosts, fold_leaps, pitch, shift_octave, steady_register, switch_accents
+from music.drums import hits
 
 GHOST = BassStep(notes=("F1",), ghost=True)
 PLANET = BassStep(notes=("A1",))
 BAR_OF_GHOSTS = [GHOST] * 16
+FOUR_ON_THE_FLOOR = hits("x...x...x...x...")
 
 def test_shift_octave_moves_a_note_up():
     assert shift_octave("F1", 1) == "F2"
@@ -68,15 +70,15 @@ def test_later_notes_follow_a_fold_and_keep_their_accent():
 
 def test_ghosts_on_kick_steps_become_silent():
     pattern = [PLANET, GHOST, GHOST, GHOST, GHOST]
-    assert clear_kick_ghosts(pattern)[4] == BassStep()
+    assert clear_kick_ghosts(pattern, FOUR_ON_THE_FLOOR)[4] == BassStep()
 
 def test_ghosts_between_kicks_keep_rolling():
     pattern = [PLANET, GHOST, GHOST, GHOST, GHOST]
-    assert clear_kick_ghosts(pattern)[1:4] == [GHOST, GHOST, GHOST]
+    assert clear_kick_ghosts(pattern, FOUR_ON_THE_FLOOR)[1:4] == [GHOST, GHOST, GHOST]
 
 def test_planet_notes_on_kick_steps_stay():
     pattern = [PLANET, GHOST, GHOST, GHOST, PLANET]
-    assert clear_kick_ghosts(pattern) == pattern
+    assert clear_kick_ghosts(pattern, FOUR_ON_THE_FLOOR) == pattern
 
 def test_strong_accents_switch_fully_on():
     pattern = [BassStep(notes=("F1",), accent=0.84, slide=0.3)]
@@ -127,3 +129,7 @@ def test_a_fill_sounds_every_slot_of_the_last_beat():
 def test_a_breath_rests_the_last_beat():
     grooved = apply_groove(BAR_OF_GHOSTS, Groove("rolling", "flat", "breath"))
     assert grooved[13:16] == [BassStep(), BassStep(), BassStep()]
+
+def test_half_time_only_clears_ghosts_under_its_kicks():
+    cleared = clear_kick_ghosts(BAR_OF_GHOSTS, hits("x.........x....."))
+    assert [step for step, s in enumerate(cleared) if s == BassStep()] == [0, 10]
