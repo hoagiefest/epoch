@@ -46,3 +46,9 @@ def test_composition_switches_accents_on_or_off_on_2_september_2026():
     accents = [step["accent"] for step in response.json()["bass"]]
     assert accents[9:15] == [1.0, 1.0, 0.0, 0.0, 1.0, 1.0]
     assert accents[0] == 0.0
+
+def test_composition_plays_the_groove_cell_on_2_september_2026():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    bass = response.json()["bass"]
+    assert bass[6] == {"notes": ["F2"], "accent": 0.0, "slide": 0.0, "ghost": True}
+    assert bass[15]["notes"] == []

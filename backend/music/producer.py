@@ -75,9 +75,10 @@ def groove_step(step: BassStep, index: int, groove: Groove) -> BassStep:
 def apply_groove(pattern: list[BassStep], groove: Groove) -> list[BassStep]:
     return [groove_step(step, index, groove) for index, step in enumerate(pattern)]
 
-def produce(pattern: list[BassStep], setting: MusicalSetting) -> list[BassStep]:
+def produce(pattern: list[BassStep], setting: MusicalSetting, groove: Groove) -> list[BassStep]:
     pattern = steady_register(pattern, setting)
     pattern = fold_leaps(pattern)
+    pattern = apply_groove(pattern, groove)
     pattern = clear_kick_ghosts(pattern)
     pattern = cap_accents(pattern)
     pattern = switch_accents(pattern)
