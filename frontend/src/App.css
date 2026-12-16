@@ -182,3 +182,8 @@
     border-right-color: var(--border);
   }
 }
+
+button[aria-pressed='true'] {
+  font-weight: bold;
+  outline: 2px solid currentColor;
+}

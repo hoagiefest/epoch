@@ -24,12 +24,19 @@ function App() {
   const [composition, setComposition] = useState<Composition | null>(null)
   const [date, setDate] = useState<string>('2026-09-02')
   const [playing, setPlaying] = useState(false)
+  const [styles, setStyles] = useState<Record<string, string>>({})
+  const [style, setStyle] = useState('hard_techno')
+  useEffect(() => {
+    fetch('/api/styles')
+    .then((response) => response.json())
+    .then((data: Record<string, string>) => setStyles(data))
+  }, [])
   useEffect(() => {
     if (date === '') return
-    fetch(`/api/composition?date=${date}`)
+    fetch(`/api/composition?date=${date}&style=${style}`)
       .then((response) => response.json())
       .then((data: Composition) => setComposition(data))
-  }, [date])
+  }, [date, style])
   useEffect(() => {
     if (composition === null) return
     applyComposition(composition.bass, composition.setting.tempo)
@@ -71,6 +78,13 @@ function App() {
       <button onClick={togglePlay}>
         {playing ? 'Stop' : 'Play'}
       </button>
+      <div>
+        {Object.entries(styles).map(([key, name]) => (
+          <button key={key} onClick={() => setStyle(key)} aria-pressed={key === style} >
+            {name}
+          </button>
+        ))}
+      </div>
       {composition === null ? (
         <p>Reading the sky...</p>
       ) : (
