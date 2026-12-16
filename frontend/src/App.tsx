@@ -13,6 +13,13 @@ type Composition = {
   bass: BassStep[]
 }
 
+function shiftDate(date: string, days: number): string {
+  if (date === '') return date
+  const day = new Date(`${date}T00:00:00Z`)
+  day.setUTCDate(day.getUTCDate() + days)
+  return day.toISOString().slice(0, 10)
+}
+
 function App() {
   const [composition, setComposition] = useState<Composition | null>(null)
   const [date, setDate] = useState<string>('2026-09-02')
@@ -27,6 +34,15 @@ function App() {
     if (composition === null) return
     applyComposition(composition.bass, composition.setting.tempo)
   }, [composition])
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (event.target instanceof HTMLInputElement) return
+      if (event.key === 'ArrowLeft') setDate((current) => shiftDate(current, -1))
+      if (event.key === 'ArrowRight') setDate((current) => shiftDate(current, 1))
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
 
   async function togglePlay() {
     if (playing) {
@@ -41,13 +57,16 @@ function App() {
   return (
     <main>
       <h1>Epoch</h1>
+      <button onClick={() => setDate(shiftDate(date, -1))} disabled={date === ''}>
+        ◀
+      </button>
       <input
         type="date"
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
-      <button onClick={togglePlay}>
-        {playing ? 'Stop' : 'Play'}
+      <button onClick={() => setDate(shiftDate(date, 1))} disabled={date === ''}>
+        ▶
       </button>
       {composition === null ? (
         <p>Reading the sky...</p>
