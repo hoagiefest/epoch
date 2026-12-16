@@ -83,7 +83,11 @@ function duck(time: number) {
 }
 
 function playLegato(step: BassStep | undefined, time: number) {
-  if (step === undefined || step.notes.length === 0 || step.ghost) return
+  if (step === undefined || step.notes.length === 0) return
+  if (step.ghost) {
+    bass.setNote(step.notes[0], time)
+    return
+  }
   const velocity = BASE_VELOCITY + ACCENT_BOOST * step.accent
   bass.triggerAttack(step.notes[0], time, velocity)
 }
