@@ -15,6 +15,12 @@ class BassStep:
     ghost: bool = False
 
 @dataclass(frozen=True)
+class Groove:
+    rhythm: str
+    octave_shape: str
+    turnaround: str
+
+@dataclass(frozen=True)
 class Composition:
     setting: MusicalSetting
     bass: list[BassStep]
