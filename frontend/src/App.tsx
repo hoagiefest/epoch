@@ -22,6 +22,8 @@ function shiftDate(date: string, days: number): string {
   return day.toISOString().slice(0, 10)
 }
 
+const API_URL = import.meta.env.VITE_API_URL ?? ''
+
 function App() {
   const [composition, setComposition] = useState<Composition | null>(null)
   const [date, setDate] = useState<string>('2026-09-02')
@@ -29,13 +31,13 @@ function App() {
   const [styles, setStyles] = useState<Record<string, string>>({})
   const [style, setStyle] = useState('hard_techno')
   useEffect(() => {
-    fetch('/api/styles')
+    fetch(`${API_URL}/api/styles`)
     .then((response) => response.json())
     .then((data: Record<string, string>) => setStyles(data))
   }, [])
   useEffect(() => {
     if (date === '') return
-    fetch(`/api/composition?date=${date}&style=${style}`)
+    fetch(`${API_URL}/api/composition?date=${date}&style=${style}`)
       .then((response) => response.json())
       .then((data: Composition) => setComposition(data))
   }, [date, style])
@@ -88,7 +90,7 @@ function App() {
         ))}
       </div>
       {composition === null ? (
-        <p>Reading the sky...</p>
+        <p>Reading the sky… (the first visit can take up to a minute while the server wakes up)</p>
       ) : (
         <p>
           {composition.setting.key} {composition.setting.scale} · {composition.setting.tempo} BPM
