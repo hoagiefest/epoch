@@ -20,13 +20,21 @@ const DUCK_RELEASE = 0.15
 
 const sidechain = new Tone.Gain(1). toDestination()
 
-const bass = new Tone.MonoSynth({
-  volume: -12,
-  oscillator: { type: 'sawtooth' },
-  filter: { type: 'lowpass', Q: 6, rolloff: -24 },
-  envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
-  filterEnvelope: { attack: 0.005, decay: 0.2, sustain: 0.1, release: 0.2, baseFrequency: 200, octaves: 3 },
-}).connect(sidechain)
+function makeAcid(): Tone.MonoSynth {
+  return new Tone.MonoSynth({
+    volume: -12,
+    oscillator: { type: 'sawtooth' },
+    filter: { type: 'lowpass', Q: 6, rolloff: -24 },
+    envelope: { attack: 0.005, decay: 0.2, sustain: 0.2, release: 0.1 },
+    filterEnvelope: { attack: 0.005, decay: 0.2, sustain: 0.1, release: 0.2, baseFrequency: 200, octaves: 3 },    
+  }).connect(sidechain)
+}
+
+const patches: Record<string, Tone.MonoSynth> = {
+  acid: makeAcid(),
+}
+
+let bass = patches.acid
 
 const kick = new Tone.MembraneSynth({
   volume: -8,
@@ -37,7 +45,7 @@ const kick = new Tone.MembraneSynth({
 
 let pattern: BassStep[] = []
 let stepIndex = 0
-let pending: { bass: BassStep[]; tempo: number } | null = null
+let pending: { bass: BassStep[]; tempo: number; sound: string } | null = null
 
 function slidesInto(from: BassStep | undefined, to: BassStep | undefined) {
   return from !== undefined && from.notes.length > 0 && !from.ghost && to !== undefined && to.notes.length > 0 && to.slide > 0
@@ -53,6 +61,8 @@ const loop = new Tone.Loop((time) => {
   if (stepIndex === 0 && pending !== null) {
     pattern = pending.bass
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
+    bass.triggerRelease(time)
+    bass = patches[pending.sound] ?? patches.acid
     pending = null
   }
   if (stepIndex % KICK_EVERY === 0) {
@@ -90,6 +100,6 @@ export function stop() {
     bass.triggerRelease()
 }
 
-export function applyComposition(bass: BassStep[], tempo: number) {
-    pending = { bass, tempo }
+export function applyComposition(newPattern: BassStep[], tempo: number, sound: string) {
+    pending = { bass: newPattern, tempo, sound }
 }
