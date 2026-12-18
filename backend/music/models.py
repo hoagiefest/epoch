@@ -34,7 +34,7 @@ class Style:
 @dataclass(frozen=True)
 class Composition:
     setting: MusicalSetting
-    bass: list[BassStep]
+    bass: list[list[BassStep]]
     bass_sound: str
     duck_level: float
     drums: dict[str, list[bool]]

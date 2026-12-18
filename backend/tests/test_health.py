@@ -13,43 +13,43 @@ def test_composition_for_2_september_2026():
     assert response.status_code == 200
     data = response.json()
     assert data["setting"] == {"key": "G", "scale": "Aeolian", "tempo": 146.3}
-    assert len(data["bass"]) == 16
-    assert data["bass"][0]["notes"] == ["G1"]
-    assert data["bass"][1]["notes"] == ["A1"]
-    assert data["bass"][3] == {"notes": ["G1"], "accent": 0.0, "slide": 0.0, "ghost": True, "tension": 0.0}
-    assert data["bass"][9]["accent"] == 1.0
+    assert len(data["bass"][4]) == 16
+    assert data["bass"][4][0]["notes"] == ["G1"]
+    assert data["bass"][4][1]["notes"] == ["A1"]
+    assert data["bass"][4][3] == {"notes": ["G1"], "accent": 0.0, "slide": 0.0, "ghost": True, "tension": 0.0}
+    assert data["bass"][4][9]["accent"] == 1.0
 
 def test_composition_lifts_a_low_key_up_an_octave():
     response = client.get("/api/composition", params={"date": "2026-09-27"})
     data = response.json()
     assert data["setting"]["key"] == "C"
-    assert data["bass"][0]["notes"] == ["C2"]
-    assert data["bass"][7]["notes"] == ["G2"]
+    assert data["bass"][4][0]["notes"] == ["C2"]
+    assert data["bass"][4][7]["notes"] == ["G2"]
 
 def test_composition_folds_big_leaps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     data = response.json()
-    assert data["bass"][9]["notes"] == ["F1"]
-    assert data["bass"][10]["notes"] == ["D1"]
-    assert data["bass"][11]["notes"] == ["G1"]
+    assert data["bass"][4][9]["notes"] == ["F1"]
+    assert data["bass"][4][10]["notes"] == ["D1"]
+    assert data["bass"][4][11]["notes"] == ["G1"]
 
 def test_composition_clears_ghosts_on_kick_steps_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     data = response.json()
     silent = {"notes": [], "accent": 0.0, "slide": 0.0, "ghost": False, "tension": 0.0}
-    assert data["bass"][4] == silent
-    assert data["bass"][8] == silent
-    assert data["bass"][12]["notes"] == ["D2"]
+    assert data["bass"][4][4] == silent
+    assert data["bass"][4][8] == silent
+    assert data["bass"][4][12]["notes"] == ["D2"]
 
 def test_composition_switches_accents_on_or_off_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
-    accents = [step["accent"] for step in response.json()["bass"]]
+    accents = [step["accent"] for step in response.json()["bass"][4]]
     assert accents[9:15] == [1.0, 1.0, 0.0, 0.0, 1.0, 1.0]
     assert accents[0] == 0.0
 
 def test_composition_plays_the_groove_cell_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
-    bass = response.json()["bass"]
+    bass = response.json()["bass"][4]
     assert bass[6] == {"notes": ["G2"], "accent": 0.0, "slide": 0.0, "ghost": True, "tension": 0.0}
     assert bass[15]["notes"] == []
 
@@ -73,7 +73,7 @@ def test_composition_says_which_bass_sound_to_use():
 
 def test_composition_keeps_the_raw_tension_on_2_september_2026():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
-    step = response.json()["bass"][9]
+    step = response.json()["bass"][4][9]
     assert step["accent"] == 1.0
     assert step["tension"] == pytest.approx(0.98, abs=0.01)
 
@@ -92,7 +92,7 @@ def test_dubstep_sends_half_time_drums():
 
 def test_dubstep_keeps_ghosts_where_techno_would_clear_them():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
-    bass = response.json()["bass"]
+    bass = response.json()["bass"][4]
     assert bass[4]["notes"] == ["G1"]
     assert bass[4]["ghost"] is True
 

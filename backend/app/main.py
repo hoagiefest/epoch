@@ -4,12 +4,11 @@ from astronomy.models import CelestialRequest
 from astronomy.service import calculate_celestial_state
 from music.mapping import map_setting
 from music.models import Composition
-from music.sequencer import build_bass_pattern
-from music.producer import produce
 from music.groove import pick_groove
 from music.styles import DEFAULT_STYLE, STYLES
 from music.drums import drum_hits
 from fastapi.middleware.cors import CORSMiddleware
+from music.phrase import build_phrase
 
 ALLOWED_ORIGINS = ["https://hoagiefest.github.io"]
 app = FastAPI(title="Epoch")
@@ -31,12 +30,11 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
     request = CelestialRequest(date=date, time=time)
     state = calculate_celestial_state(request)
     setting = map_setting(state, chosen)
-    raw_bass = build_bass_pattern(state, setting)
     groove = pick_groove(state, request)
     drums = drum_hits(chosen.drums)
     return Composition(
         setting=setting,
-        bass=produce(raw_bass, setting, groove, drums["kick"]),
+        bass=build_phrase(request, setting, groove, drums["kick"]),
         bass_sound=chosen.bass_sound,
         duck_level=chosen.duck_level,
         drums=drums,
