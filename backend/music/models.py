@@ -38,3 +38,4 @@ class Composition:
     bass_sound: str
     duck_level: float
     drums: dict[str, list[bool]]
+    section: str
