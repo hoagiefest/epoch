@@ -4,7 +4,7 @@ from music.sequencer import TENSE_ANGLES
 from dataclasses import dataclass
 from music.models import BassStep
 
-BUSY_MEDIAN = 6.0
+BUSY_THRESHOLD = 6.0
 TENSION_MEDIAN = 0.31
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ def tension_share(state: CelestialState) -> float:
     return tense / total
 
 def pick_section(state: CelestialState) -> str:
-    busy = busyness(state) >= BUSY_MEDIAN
+    busy = busyness(state) >= BUSY_THRESHOLD
     tense = tension_share(state) >= TENSION_MEDIAN
     if busy and tense:
         return "peak"

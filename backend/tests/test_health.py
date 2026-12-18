@@ -100,8 +100,8 @@ def test_2_september_2026_is_a_build_day():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
     assert response.json()["section"] == "build"
 
-def test_1_september_2026_is_a_sparse_intro():
-    data = client.get("/api/composition", params={"date": "2026-09-01"}).json()
+def test_9_september_2026_is_a_sparse_intro():
+    data = client.get("/api/composition", params={"date": "2026-09-09"}).json()
     assert data["section"] == "intro"
     assert not any(step["ghost"] for bar in data["bass"] for step in bar)
     assert not any(data["drums"]["snare"])

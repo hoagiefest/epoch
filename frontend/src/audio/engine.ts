@@ -118,6 +118,7 @@ function playLegato(step: BassStep | undefined, time: number) {
   if (step !== undefined && step.notes.length > 0) {
     if (step.ghost) {
       bass.setNote(step.notes[0], time)
+      patch.sub?.setNote(step.notes[0], time)
     } else {
       wobbleCycle = stepsPerWobble(step.tension)
       wobblePosition = 0
