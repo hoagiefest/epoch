@@ -3,6 +3,7 @@ from astronomy.models import CelestialState
 from music.sequencer import TENSE_ANGLES
 from dataclasses import dataclass
 from music.models import BassStep
+from music.drums import SNARE_ROLL, hits
 
 BUSY_THRESHOLD = 6.0
 TENSION_MEDIAN = 0.31
@@ -12,12 +13,14 @@ class Section:
     kick: bool
     snare: bool
     ghosts: bool
+    roll: bool
+    kick_drop: bool
 
 SECTIONS = {
-    "intro": Section(kick=True, snare=False, ghosts=False),
-    "breakdown": Section(kick=False, snare=True, ghosts=False),
-    "build": Section(kick=True, snare=True, ghosts=True),
-    "peak": Section(kick=True, snare=True, ghosts=True),
+    "intro": Section(kick=True, snare=False, ghosts=False, roll=False, kick_drop=False),
+    "breakdown": Section(kick=False, snare=True, ghosts=False, roll=False, kick_drop=False),
+    "build": Section(kick=True, snare=True, ghosts=True, roll=True, kick_drop=True),
+    "peak": Section(kick=True, snare=True, ghosts=True, roll=False, kick_drop=False),
 }
 
 def busyness(state: CelestialState) -> float:
@@ -41,9 +44,17 @@ def pick_section(state: CelestialState) -> str:
         return "breakdown"
     return "intro"
 
-def arrange_drums(drums: dict[str, list[bool]], section: Section) -> dict[str, list[bool]]:
+def arrange_drums(drums: dict[str, list[list[bool]]], section: Section) -> dict[str, list[list[bool]]]:
     playing = {"kick": section.kick, "snare": section.snare}
-    return {voice: hits if playing.get(voice, True) else [False] * len(hits) for voice, hits in drums.items()}
+    arranged = {
+        voice: bars if playing.get(voice, True) else [[False] * len(bar) for bar in bars]
+        for voice, bars in drums.items()
+    }
+    if section.roll:
+        arranged["snare"] = arranged["snare"][:-len(SNARE_ROLL)] + [hits(grid) for grid in SNARE_ROLL]
+    if section.kick_drop:
+        arranged["kick"] = arranged["kick"][:-1] + [[False] * len(arranged["kick"][-1])]
+    return arranged
 
 def arrange_bass(bars: list[list[BassStep]], section: Section) -> list[list[BassStep]]:
     if section.ghosts:

@@ -37,5 +37,5 @@ class Composition:
     bass: list[list[BassStep]]
     bass_sound: str
     duck_level: float
-    drums: dict[str, list[bool]]
+    drums: dict[str, list[list[bool]]]
     section: str

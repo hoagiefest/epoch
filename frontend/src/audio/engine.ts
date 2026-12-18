@@ -8,7 +8,7 @@ export type BassStep = {
   tension: number
 } 
 
-export type Drums = Record<string, boolean[]>
+export type Drums = Record<string, boolean[][]>
 
 const STEPS = 16
 const BASE_VELOCITY = 0.6
@@ -173,15 +173,16 @@ const loop = new Tone.Loop((time) => {
     pending = null
     position = 0
   }
+  const bar = Math.floor(position / STEPS)
   const barStep = position % STEPS
-  if (drums.kick?.[barStep]) {
+  if (drums.kick?.[bar]?.[barStep]) {
     kick.triggerAttackRelease('C1', '16n', time)
     duck(time)
   }
-  if (drums.snare?.[barStep]) {
+  if (drums.snare?.[bar]?.[barStep]) {
     playSnare(time)
   }
-  if (drums.hat?.[barStep]) {
+  if (drums.hat?.[bar]?.[barStep]) {
     hat.triggerAttackRelease(200, '32n', time, 0.6)
   }
   const length = pattern.length || STEPS

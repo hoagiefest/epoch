@@ -12,6 +12,15 @@ DRUM_PATTERNS = {
         "hat":   "x.x.x.x.x.x.x.x.",
     },
 }
+SNARE_ROLL = (
+    "x...x...x...x...",
+    "x...x...x...x...",
+    "x.x.x.x.x.x.x.x.",
+    "xxxxxxxxxxxxxxxx",
+)
+
+def repeat_bars(drums: dict[str, list[bool]], bars: int) -> dict[str, list[list[bool]]]:
+    return {voice: [list(hits) for _ in range(bars)] for voice, hits in drums.items()}
 
 def hits(grid: str) -> list[bool]:
     return [cell == "x" for cell in grid]

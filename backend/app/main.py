@@ -6,9 +6,9 @@ from music.mapping import map_setting
 from music.models import Composition
 from music.groove import pick_groove
 from music.styles import DEFAULT_STYLE, STYLES
-from music.drums import drum_hits
 from fastapi.middleware.cors import CORSMiddleware
-from music.phrase import build_phrase
+from music.phrase import PHRASE_BARS, build_phrase
+from music.drums import drum_hits, repeat_bars
 from music.arrangement import SECTIONS, arrange_bass, arrange_drums, pick_section
 
 ALLOWED_ORIGINS = ["https://hoagiefest.github.io"]
@@ -40,6 +40,6 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
         bass=arrange_bass(build_phrase(request, setting, groove, drums["kick"]), recipe),
         bass_sound=chosen.bass_sound,
         duck_level=chosen.duck_level,
-        drums=arrange_drums(drums, recipe),
+        drums=arrange_drums(repeat_bars(drums, PHRASE_BARS), recipe),
         section=section,
     )

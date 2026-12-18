@@ -87,7 +87,7 @@ def test_other_sites_are_not_allowed():
 
 def test_dubstep_sends_half_time_drums():
     response = client.get("/api/composition", params={"date": "2026-09-02", "style": "dubstep"})
-    kick = response.json()["drums"]["kick"]
+    kick = response.json()["drums"]["kick"][0]
     assert [step for step, hit in enumerate(kick) if hit] == [0, 10]
 
 def test_dubstep_keeps_ghosts_where_techno_would_clear_them():
@@ -104,9 +104,14 @@ def test_9_september_2026_is_a_sparse_intro():
     data = client.get("/api/composition", params={"date": "2026-09-09"}).json()
     assert data["section"] == "intro"
     assert not any(step["ghost"] for bar in data["bass"] for step in bar)
-    assert not any(data["drums"]["snare"])
+    assert not any(any(bar) for bar in data["drums"]["snare"])
 
 def test_techno_hats_sit_on_the_offbeats():
     response = client.get("/api/composition", params={"date": "2026-09-02"})
-    hat = response.json()["drums"]["hat"]
+    hat = response.json()["drums"]["hat"][0]
     assert [step for step, hit in enumerate(hat) if hit] == [2, 6, 10, 14]
+
+def test_2_september_2026_builds_into_the_loop():
+    drums = client.get("/api/composition", params={"date": "2026-09-02"}).json()["drums"]
+    assert all(drums["snare"][7])
+    assert not any(drums["kick"][7])
