@@ -93,9 +93,18 @@ const snareBody = new Tone.MembraneSynth({
   envelope: { attack: 0.001, decay: 0.12, sustain: 0, release: 0.05 },
 }).toDestination()
 
+const hat = new Tone.MetalSynth({
+  volume: -26,
+  envelope: { attack: 0.001, decay: 0.05, release: 0.01 },
+  harmonicity: 5.1,
+  modulationIndex: 32,
+  resonance: 6000,
+  octaves: 1.5,
+}).toDestination()
+
 let pattern: BassStep[] = []
 let position = 0
-let pending: { bass: BassStep[][]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
+let pending: { bars: BassStep[][]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
 let wobbleCycle = 4
 let wobblePosition = 0
 
@@ -171,6 +180,9 @@ const loop = new Tone.Loop((time) => {
   }
   if (drums.snare?.[barStep]) {
     playSnare(time)
+  }
+  if (drums.hat?.[barStep]) {
+    hat.triggerAttackRelease(200, '32n', time, 0.6)
   }
   const length = pattern.length || STEPS
   const previous = pattern[(position + length - 1) % length]

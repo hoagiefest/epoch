@@ -4,10 +4,12 @@ DRUM_PATTERNS = {
     "four_on_the_floor": {
         "kick":  "x...x...x...x...",
         "snare": "....x.......x...",
+        "hat":   "..x...x...x...x.",
     },
     "half_time": {
         "kick":  "x.........x.....",
         "snare": "........x.......",
+        "hat":   "x.x.x.x.x.x.x.x.",
     },
 }
 

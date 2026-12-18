@@ -105,3 +105,8 @@ def test_9_september_2026_is_a_sparse_intro():
     assert data["section"] == "intro"
     assert not any(step["ghost"] for bar in data["bass"] for step in bar)
     assert not any(data["drums"]["snare"])
+
+def test_techno_hats_sit_on_the_offbeats():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    hat = response.json()["drums"]["hat"]
+    assert [step for step, hit in enumerate(hat) if hit] == [2, 6, 10, 14]
