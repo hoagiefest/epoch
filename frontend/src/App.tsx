@@ -10,7 +10,7 @@ type MusicalSetting = {
 
 type Composition = {
   setting: MusicalSetting
-  bass: BassStep[]
+  bass: BassStep[][]
   bass_sound: string
   duck_level: number
   drums: Drums

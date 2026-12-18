@@ -94,8 +94,8 @@ const snareBody = new Tone.MembraneSynth({
 }).toDestination()
 
 let pattern: BassStep[] = []
-let stepIndex = 0
-let pending: { bass: BassStep[]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
+let position = 0
+let pending: { bass: BassStep[][]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
 let wobbleCycle = 4
 let wobblePosition = 0
 
@@ -151,8 +151,8 @@ function wobble(filter: Tone.Filter, time: number) {
 }
 
 const loop = new Tone.Loop((time) => {
-  if (stepIndex === 0 && pending !== null) {
-    pattern = pending.bass
+  if (position % STEPS === 0 && pending !== null) {
+    pattern = pending.bars.flat()
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
     bass.triggerRelease(time)
     patch.sub?.triggerRelease(time)
@@ -161,18 +161,21 @@ const loop = new Tone.Loop((time) => {
     duckLevel = pending.duck
     drums = pending.drums
     pending = null
+    position = 0
   }
-  if (drums.kick?.[stepIndex]) {
+  const barStep = position % STEPS
+  if (drums.kick?.[barStep]) {
     kick.triggerAttackRelease('C1', '16n', time)
     duck(time)
   }
-  if (drums.snare?.[stepIndex]) {
+  if (drums.snare?.[barStep]) {
     playSnare(time)
   }
-  const previous = pattern[(stepIndex + STEPS - 1) % STEPS]
-  const step = pattern[(stepIndex)]
-  stepIndex = (stepIndex + 1) % STEPS
-  const next = pattern[stepIndex]
+  const length = pattern.length || STEPS
+  const previous = pattern[(position + length - 1) % length]
+  const step = pattern[position]
+  position = (position + 1) % length
+  const next = pattern[position]
   if (patch.legato) {
     playLegato(step, time)
     return
@@ -194,7 +197,7 @@ const loop = new Tone.Loop((time) => {
 loop.start(0)
 
 export async function start() {
-    stepIndex = 0
+    position = 0
     await Tone.start()
     Tone.getTransport().start()
 }
@@ -205,6 +208,6 @@ export function stop() {
     patch.sub?.triggerRelease()
 }
 
-export function applyComposition(newPattern: BassStep[], tempo: number, sound: string, duck: number, newDrums: Drums) {
-    pending = { bass: newPattern, tempo, sound, duck, drums: newDrums }
+export function applyComposition(newPhrase: BassStep[][], tempo: number, sound: string, duck: number, newDrums: Drums) {
+    pending = { bars: newPhrase, tempo, sound, duck, drums: newDrums }
 }
