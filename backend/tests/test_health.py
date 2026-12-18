@@ -96,3 +96,12 @@ def test_dubstep_keeps_ghosts_where_techno_would_clear_them():
     assert bass[4]["notes"] == ["G1"]
     assert bass[4]["ghost"] is True
 
+def test_2_september_2026_is_a_build_day():
+    response = client.get("/api/composition", params={"date": "2026-09-02"})
+    assert response.json()["section"] == "build"
+
+def test_1_september_2026_is_a_sparse_intro():
+    data = client.get("/api/composition", params={"date": "2026-09-01"}).json()
+    assert data["section"] == "intro"
+    assert not any(step["ghost"] for bar in data["bass"] for step in bar)
+    assert not any(data["drums"]["snare"])

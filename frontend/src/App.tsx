@@ -14,6 +14,7 @@ type Composition = {
   bass_sound: string
   duck_level: number
   drums: Drums
+  section: string
 }
 
 function shiftDate(date: string, days: number): string {

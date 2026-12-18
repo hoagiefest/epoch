@@ -9,6 +9,7 @@ from music.styles import DEFAULT_STYLE, STYLES
 from music.drums import drum_hits
 from fastapi.middleware.cors import CORSMiddleware
 from music.phrase import build_phrase
+from music.arrangement import SECTIONS, arrange_bass, arrange_drums, pick_section
 
 ALLOWED_ORIGINS = ["https://hoagiefest.github.io"]
 app = FastAPI(title="Epoch")
@@ -32,10 +33,13 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
     setting = map_setting(state, chosen)
     groove = pick_groove(state, request)
     drums = drum_hits(chosen.drums)
+    section = pick_section(state)
+    recipe = SECTIONS[section]
     return Composition(
         setting=setting,
-        bass=build_phrase(request, setting, groove, drums["kick"]),
+        bass=arrange_bass(build_phrase(request, setting, groove, drums["kick"]), recipe),
         bass_sound=chosen.bass_sound,
         duck_level=chosen.duck_level,
-        drums=drums,
+        drums=arrange_drums(drums, recipe),
+        section=section,
     )
