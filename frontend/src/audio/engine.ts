@@ -29,6 +29,7 @@ type Patch = {
   synth: Tone.MonoSynth
   legato: boolean
   filter?: Tone.Filter
+  sub?: Tone.MonoSynth
 }
 
 function makeAcid(): Patch {
@@ -51,7 +52,13 @@ function makeWobble(): Patch {
     envelope: { attack: 0.01, decay: 0.1, sustain: 0.9, release: 0.1 },
     filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1, baseFrequency: 8000, octaves: 0 },
   }).connect(wobbleFilter)
-  return { synth, legato: true, filter: wobbleFilter}
+  const sub = new Tone.MonoSynth({
+    volume: -12,
+    oscillator: { type: 'sine' },
+    envelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1 },
+    filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, release: 0.1, baseFrequency: 8000, octaves: 0 },
+  }).connect(sidechain)
+  return { synth, legato: true, filter: wobbleFilter, sub}
 }
 
 const patches: Record<string, Patch> = {
@@ -116,6 +123,7 @@ function playLegato(step: BassStep | undefined, time: number) {
       wobblePosition = 0
       const velocity = BASE_VELOCITY + ACCENT_BOOST * step.accent
       bass.triggerAttack(step.notes[0], time, velocity)
+      patch.sub?.triggerAttack(step.notes[0], time, velocity)
     }
   }
   if (patch.filter !== undefined) wobble(patch.filter, time)
@@ -147,6 +155,7 @@ const loop = new Tone.Loop((time) => {
     pattern = pending.bass
     Tone.getTransport().bpm.setValueAtTime(pending.tempo, time)
     bass.triggerRelease(time)
+    patch.sub?.triggerRelease(time)
     patch = patches[pending.sound] ?? patches.acid
     bass = patch.synth
     duckLevel = pending.duck
@@ -193,6 +202,7 @@ export async function start() {
 export function stop() {
     Tone.getTransport().stop()
     bass.triggerRelease()
+    patch.sub?.triggerRelease()
 }
 
 export function applyComposition(newPattern: BassStep[], tempo: number, sound: string, duck: number, newDrums: Drums) {
