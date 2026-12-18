@@ -27,7 +27,6 @@ const SWEEP_OPEN = 18000
 
 const sweepFilter = new Tone.Filter({ type: 'lowpass', frequency: SWEEP_OPEN, rolloff: -12 }).toDestination()
 const sidechain = new Tone.Gain(1).connect(sweepFilter)
-const sidechain = new Tone.Gain(1). toDestination()
 
 type Patch = {
   synth: Tone.MonoSynth
@@ -110,7 +109,7 @@ const hat = new Tone.MetalSynth({
 
 let pattern: BassStep[] = []
 let position = 0
-let pending: { bars: BassStep[][]; tempo: number; sound: string; duck: number; drums: Drums } | null = null
+let pending: { bars: BassStep[][]; tempo: number; sound: string; duck: number; drums: Drums; sweep: boolean } | null = null
 let wobbleCycle = 4
 let wobblePosition = 0
 

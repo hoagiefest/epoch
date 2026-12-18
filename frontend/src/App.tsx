@@ -15,6 +15,7 @@ type Composition = {
   duck_level: number
   drums: Drums
   section: string
+  sweep: boolean
 }
 
 function shiftDate(date: string, days: number): string {
