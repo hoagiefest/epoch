@@ -45,7 +45,7 @@ function App() {
   }, [date, style])
   useEffect(() => {
     if (composition === null) return
-    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound, composition.duck_level, composition.drums)
+    applyComposition(composition.bass, composition.setting.tempo, composition.bass_sound, composition.duck_level, composition.drums, composition.sweep)
   }, [composition])
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {

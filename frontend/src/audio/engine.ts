@@ -22,7 +22,11 @@ const WOBBLE_CLOSED = 150
 const WOBBLE_OPEN = 2500
 const CALM_TENSION = 0.33
 const STRONG_TENSION = 0.66
+const SWEEP_CLOSED = 300
+const SWEEP_OPEN = 18000
 
+const sweepFilter = new Tone.Filter({ type: 'lowpass', frequency: SWEEP_OPEN, rolloff: -12 }).toDestination()
+const sidechain = new Tone.Gain(1).connect(sweepFilter)
 const sidechain = new Tone.Gain(1). toDestination()
 
 type Patch = {
@@ -70,6 +74,8 @@ let patch = patches.acid
 let bass = patch.synth
 let duckLevel = 0.3
 let drums: Drums = {}
+let sweep = false
+let tempo = 140
 
 const kick = new Tone.MembraneSynth({
   volume: -8,
@@ -116,6 +122,18 @@ function duck(time: number) {
   sidechain.gain.setValueAtTime(1, time)
   sidechain.gain.linearRampToValueAtTime(duckLevel, time + DUCK_ATTACK)
   sidechain.gain.linearRampToValueAtTime(1, time + DUCK_ATTACK + DUCK_RELEASE)
+}
+
+function startPhrase(time: number) {
+  sweepFilter.frequency.cancelScheduledValues(time)
+  if (!sweep) {
+    sweepFilter.frequency.setValueAtTime(SWEEP_OPEN, time)
+    return
+  }
+  const bars = pattern.length / STEPS
+  const phraseSeconds = bars * 4 * 60 / tempo
+  sweepFilter.frequency.setValueAtTime(SWEEP_CLOSED, time)
+  sweepFilter.frequency.exponentialRampToValueAtTime(SWEEP_OPEN, time + phraseSeconds)
 }
 
 function playSnare(time: number) {
@@ -170,8 +188,13 @@ const loop = new Tone.Loop((time) => {
     bass = patch.synth
     duckLevel = pending.duck
     drums = pending.drums
+    tempo = pending.tempo
+    sweep = pending.sweep
     pending = null
     position = 0
+  }
+  if (position === 0) {
+    startPhrase(time)
   }
   const bar = Math.floor(position / STEPS)
   const barStep = position % STEPS
@@ -222,6 +245,6 @@ export function stop() {
     patch.sub?.triggerRelease()
 }
 
-export function applyComposition(newPhrase: BassStep[][], tempo: number, sound: string, duck: number, newDrums: Drums) {
-    pending = { bars: newPhrase, tempo, sound, duck, drums: newDrums }
+export function applyComposition(newPhrase: BassStep[][], tempo: number, sound: string, duck: number, newDrums: Drums, newSweep: boolean) {
+    pending = { bars: newPhrase, tempo, sound, duck, drums: newDrums, sweep: newSweep }
 }

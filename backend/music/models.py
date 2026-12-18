@@ -39,3 +39,5 @@ class Composition:
     duck_level: float
     drums: dict[str, list[list[bool]]]
     section: str
+    sweep: bool
+

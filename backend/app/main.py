@@ -42,4 +42,5 @@ def composition(date: datetime.date, time: datetime.time | None = None, style: s
         duck_level=chosen.duck_level,
         drums=arrange_drums(repeat_bars(drums, PHRASE_BARS), recipe),
         section=section,
+        sweep=recipe.sweep,
     )

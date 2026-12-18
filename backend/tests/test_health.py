@@ -115,3 +115,9 @@ def test_2_september_2026_builds_into_the_loop():
     drums = client.get("/api/composition", params={"date": "2026-09-02"}).json()["drums"]
     assert all(drums["snare"][7])
     assert not any(drums["kick"][7])
+
+def test_only_build_days_sweep():
+    build = client.get("/api/composition", params={"date": "2026-09-02"}).json()
+    intro = client.get("/api/composition", params={"date": "2026-09-09"}).json()
+    assert build["sweep"] is True
+    assert intro["sweep"] is False

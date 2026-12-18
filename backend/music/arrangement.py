@@ -15,12 +15,13 @@ class Section:
     ghosts: bool
     roll: bool
     kick_drop: bool
+    sweep: bool
 
 SECTIONS = {
-    "intro": Section(kick=True, snare=False, ghosts=False, roll=False, kick_drop=False),
-    "breakdown": Section(kick=False, snare=True, ghosts=False, roll=False, kick_drop=False),
-    "build": Section(kick=True, snare=True, ghosts=True, roll=True, kick_drop=True),
-    "peak": Section(kick=True, snare=True, ghosts=True, roll=False, kick_drop=False),
+    "intro": Section(kick=True, snare=False, ghosts=False, roll=False, kick_drop=False, sweep=False),
+    "breakdown": Section(kick=False, snare=True, ghosts=False, roll=False, kick_drop=False, sweep=False),
+    "build": Section(kick=True, snare=True, ghosts=True, roll=True, kick_drop=True, sweep=True),
+    "peak": Section(kick=True, snare=True, ghosts=True, roll=False, kick_drop=False, sweep=False),
 }
 
 def busyness(state: CelestialState) -> float:
